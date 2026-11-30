@@ -66,6 +66,7 @@ textarea{min-height:70px;resize:vertical}
 .brand img{width:64px;height:78px;object-fit:contain}
 .gate p{color:var(--mute);font-size:13px;margin:4px 0 12px}
 .hide{display:none!important}
+.amtbox{text-align:right;flex-shrink:0}.proba{font-size:12px;color:var(--mute);margin-top:2px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -235,7 +236,7 @@ function render(){
   $("list").innerHTML=v.length?v.map(p=>`
     <div class="card" data-id="${esc(p.id)}">
       <div class="row"><h3>${esc(p.unite)}</h3><span class="badge b-${esc(p.etape)}">${esc(LIB[p.etape]||p.etape)}</span></div>
-      <div class="row"><div class="sub">${esc([p.activite==="conseil_cyber"?"Conseil cyber":"DragTak"+(p.verticale?" "+p.verticale:""),p.rattachement,p.interlocuteur].filter(Boolean).join(" · "))}</div>${Number(p.montant)?`<div class="amt">${eur(p.montant)} <span class="sub">${Number(p.probabilite)||0} %</span></div>`:""}</div>
+      <div class="row"><div class="sub">${esc([p.activite==="conseil_cyber"?"Conseil cyber":"DragTak"+(p.verticale?" "+p.verticale:""),p.rattachement,p.interlocuteur].filter(Boolean).join(" · "))}</div><div class="amtbox">${Number(p.montant)?`<div class="amt">${eur(p.montant)}</div>`:""}<div class="proba">Probabilité de succès : ${Number(p.probabilite)||0} %</div></div></div>
       ${p.prochaine||p.echeance?`<div class="next${retard(p)?" late":""}">→ ${esc(p.prochaine||"Action")}${p.echeance?" · "+frDate(p.echeance):""}${retard(p)?" · EN RETARD":""}</div>`:""}
     </div>`).join(""):`<div class="empty">Aucun prospect ici.</div>`;
 }
