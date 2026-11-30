@@ -79,6 +79,12 @@ textarea{min-height:70px;resize:vertical}
 .dnote{display:none;gap:6px;margin-top:8px}.dnote.on{display:flex}
 .dnote textarea{min-height:44px}
 .dmsg{font-size:12px;color:var(--mute);margin-top:6px;min-height:14px}
+.clogo{width:52px;height:52px;border-radius:10px;background:#fff;border:1px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;font-weight:700;font-size:14px;color:#55606a}
+.clogo img{width:100%;height:100%;object-fit:contain}
+.clogo.vide{background:var(--bg)}
+.who{display:flex;align-items:center;gap:12px;min-width:0}
+.logoedit{display:flex;gap:8px;align-items:center}
+.logoedit .clogo{width:64px;height:64px}
 </style>
 </head>
 <body>
@@ -132,6 +138,7 @@ textarea{min-height:70px;resize:vertical}
     <h2 id="fTitle">Nouveau prospect</h2>
     <form id="form">
       <label>Unité</label><input name="unite" required placeholder="ex. 13e DBLE · section de réserve">
+      <label>Logo</label><div class="logoedit"><div class="clogo" id="fLogoPrev"></div><label class="btn" style="flex:none;min-width:0;margin:0;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink)">Choisir une image<input type="file" id="fLogoFile" accept="image/*" hidden></label><button type="button" class="btn" id="fLogoDel" style="flex:none;min-width:0">Retirer</button></div>
       <label>Rattachement</label><input name="rattachement" placeholder="régiment, brigade">
       <label>Interlocuteur (fonction)</label><input name="interlocuteur" placeholder="ex. chef de section">
       <label>Contact (nom)</label><input name="contact_nom" placeholder="ex. Capitaine Dupont">
@@ -237,6 +244,11 @@ function chips(){
     return `<button class="chip${filtre===k?" on":""}" data-k="${k}">${esc(l)} · ${n}</button>`}).join("");
 }
 $("chips").onclick=e=>{const b=e.target.closest(".chip");if(b){filtre=b.dataset.k;render()}};
+function initiales(u){const w=String(u||"").replace(/[·()]/g," ").trim().split(/\s+/).filter(x=>x&&!/^(de|du|la|le|les|des|et|à)$/i.test(x));if(!w.length)return "?";const a=w[0];if(/^\d/.test(a))return esc(a.match(/^\d+/)[0].slice(0,3));if(a===a.toUpperCase()&&a.length>1)return esc(a.slice(0,4));return esc(w.slice(0,2).map(x=>x[0].toUpperCase()).join(""))}
+function logoHtml(p){return p.logo?`<div class="clogo"><img src="${esc(p.logo)}" alt=""></div>`:`<div class="clogo vide">${initiales(p.unite)}</div>`}
+let logoTmp="";
+function logoPrev(){$("fLogoPrev").className="clogo"+(logoTmp?"":" vide");$("fLogoPrev").innerHTML=logoTmp?`<img src="${esc(logoTmp)}" alt="">`:"—"}
+function reduire(file){return new Promise((ok,ko)=>{const r=new FileReader();r.onerror=ko;r.onload=()=>{const im=new Image();im.onerror=ko;im.onload=()=>{const k=Math.min(1,160/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/png"))};im.src=r.result};r.readAsDataURL(file)})}
 function render(){
   chips();
   const act=items.filter(actif);
@@ -249,7 +261,7 @@ function render(){
   v=[...v].sort((a,b)=>(a.echeance||"9999").localeCompare(b.echeance||"9999"));
   $("list").innerHTML=v.length?v.map(p=>`
     <div class="card${ouvert===p.id?" open":""}" data-id="${esc(p.id)}">
-      <div class="row"><h3>${esc(p.unite)}</h3><span class="badge b-${esc(p.etape)}">${esc(LIB[p.etape]||p.etape)}</span></div>
+      <div class="row"><div class="who">${logoHtml(p)}<h3>${esc(p.unite)}</h3></div><span class="badge b-${esc(p.etape)}">${esc(LIB[p.etape]||p.etape)}</span></div>
       <div class="row"><div class="sub">${esc([p.activite==="conseil_cyber"?"Conseil cyber":"DragTak"+(p.verticale?" "+p.verticale:""),p.rattachement,p.interlocuteur].filter(Boolean).join(" · "))}</div><div class="amtbox">${Number(p.montant)?`<div class="amt">${eur(p.montant)}</div>`:""}<div class="proba">Probabilité de succès : ${Number(p.probabilite)||0} %</div></div></div>
       ${p.prochaine||p.echeance?`<div class="next${retard(p)?" late":""}">→ ${esc(p.prochaine||"Action")}${p.echeance?" · "+frDate(p.echeance):""}${retard(p)?" · EN RETARD":""}</div>`:""}
       ${ouvert===p.id?details(p):""}
@@ -304,7 +316,7 @@ function journal(){
 const CHAMPS=["unite","rattachement","interlocuteur","contact_nom","contact_email","contact_tel","activite","verticale","etape","probabilite","montant","origine","prochaine","echeance","besoin"];
 const PROBA={contact:10,qualifie:25,essai:50,devis:70,signe:100,perdu:0};
 function ouvrir(p){
-  courant=p||null;const f=$("form");f.reset();$("fErr").textContent="";
+  courant=p||null;const f=$("form");f.reset();$("fErr").textContent="";logoTmp=p?.logo||"";logoPrev();
   $("fTitle").textContent=p?p.unite:"Nouveau prospect";
   const def={etape:"contact",activite:"dragtak",verticale:"défense",probabilite:10};
   for(const k of CHAMPS)f.elements[k].value=p?.[k]??(def[k]??"");
@@ -315,6 +327,8 @@ function ouvrir(p){
 }
 const fermer=()=>$("sheet").classList.remove("open");
 $("fab").onclick=()=>ouvrir(null);
+$("fLogoFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{logoTmp=await reduire(f);logoPrev()}catch{$("fErr").textContent="Image illisible."}e.target.value=""};
+$("fLogoDel").onclick=()=>{logoTmp="";logoPrev()};
 $("cancel").onclick=fermer;
 $("sheet").onclick=e=>{if(e.target.id==="sheet")fermer()};
 $("jAdd").onclick=()=>{const t=$("jText").value.trim();if(!t)return;journalTmp.push({d:today(),t});$("jText").value="";journal()};
@@ -324,7 +338,7 @@ $("form").onsubmit=async e=>{
   const f=e.target,p={};
   for(const k of CHAMPS)p[k]=f.elements[k].value.trim();
   const t=$("jText").value.trim();if(t)journalTmp.push({d:today(),t});
-  p.journal=journalTmp;if(courant)p.id=courant.id;
+  p.journal=journalTmp;p.logo=logoTmp;if(courant)p.id=courant.id;
   const {error}=await sb.rpc("crm_enregistrer",{p});
   $("save").disabled=false;
   if(error){$("fErr").textContent="Enregistrement impossible : "+error.message;return}
