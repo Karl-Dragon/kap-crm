@@ -71,6 +71,7 @@ textarea{min-height:70px;resize:vertical}
 .det{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);cursor:default}
 .det .lbl{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.03em;margin-top:8px}
 .det .txt{font-size:14px;white-space:pre-wrap;margin-top:2px}
+.det .txt a{color:var(--acc)}
 .det .entry{margin:6px 0}
 .dbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 .dbar .btn{flex:1;min-width:110px;padding:9px;font-size:13px}
@@ -132,7 +133,9 @@ textarea{min-height:70px;resize:vertical}
     <form id="form">
       <label>Unité</label><input name="unite" required placeholder="ex. 13e DBLE · section de réserve">
       <label>Rattachement</label><input name="rattachement" placeholder="régiment, brigade">
-      <label>Interlocuteur (fonction, jamais de nom)</label><input name="interlocuteur" placeholder="ex. chef de section">
+      <label>Interlocuteur (fonction)</label><input name="interlocuteur" placeholder="ex. chef de section">
+      <label>Contact (nom)</label><input name="contact_nom" placeholder="ex. Capitaine Dupont">
+      <div class="two"><div><label>E-mail</label><input name="contact_email" type="email" inputmode="email"></div><div><label>Téléphone</label><input name="contact_tel" type="tel" inputmode="tel"></div></div>
       <div class="two">
         <div><label>Activité</label><select name="activite"><option value="dragtak">DragTak</option><option value="conseil_cyber">Conseil cyber</option></select></div>
         <div><label>Verticale</label><input name="verticale" list="verticales" placeholder="défense…"><datalist id="verticales"><option value="défense"><option value="pompiers"><option value="chasse"><option value="sport automobile"><option value="grands événements"></datalist></div>
@@ -256,6 +259,7 @@ let ouvert=null;
 function details(p){
   const j=Array.isArray(p.journal)?p.journal.slice(-3).reverse():[];
   return `<div class="det">
+    ${p.contact_nom||p.contact_email||p.contact_tel?`<div class="lbl">Contact</div><div class="txt">${esc(p.contact_nom||"")}${p.contact_email?`<br><a href="mailto:${esc(p.contact_email)}">${esc(p.contact_email)}</a>`:""}${p.contact_tel?`<br><a href="tel:${esc(p.contact_tel.replace(/\s/g,""))}">${esc(p.contact_tel)}</a>`:""}</div>`:""}
     ${p.besoin?`<div class="lbl">Besoin</div><div class="txt">${esc(p.besoin)}</div>`:""}
     ${p.origine?`<div class="lbl">Origine</div><div class="txt">${esc(p.origine)}</div>`:""}
     <div class="lbl">Derniers échanges</div>
@@ -297,7 +301,7 @@ $("list").onchange=e=>{
 function journal(){
   $("journal").innerHTML=journalTmp.length?[...journalTmp].reverse().map(j=>`<div class="entry"><small>${frDate(j.d)}</small>${esc(j.t)}</div>`).join(""):`<div class="sub">Aucun échange noté.</div>`;
 }
-const CHAMPS=["unite","rattachement","interlocuteur","activite","verticale","etape","probabilite","montant","origine","prochaine","echeance","besoin"];
+const CHAMPS=["unite","rattachement","interlocuteur","contact_nom","contact_email","contact_tel","activite","verticale","etape","probabilite","montant","origine","prochaine","echeance","besoin"];
 const PROBA={contact:10,qualifie:25,essai:50,devis:70,signe:100,perdu:0};
 function ouvrir(p){
   courant=p||null;const f=$("form");f.reset();$("fErr").textContent="";
@@ -342,7 +346,7 @@ function telecharger(nom,contenu,type){
 }
 const stamp=()=>today().replaceAll("-","");
 $("expCsv").onclick=()=>{
-  const cols=[["unite","Unité"],["rattachement","Rattachement"],["interlocuteur","Interlocuteur"],["activite","Activité"],["verticale","Verticale"],["etape","Étape"],["probabilite","Probabilité (%)"],["montant","Montant (€ HT)"],["origine","Origine"],["prochaine","Prochaine action"],["echeance","Échéance"],["besoin","Besoin"],["journal","Journal"]];
+  const cols=[["unite","Unité"],["rattachement","Rattachement"],["interlocuteur","Interlocuteur"],["contact_nom","Contact"],["contact_email","E-mail"],["contact_tel","Téléphone"],["activite","Activité"],["verticale","Verticale"],["etape","Étape"],["probabilite","Probabilité (%)"],["montant","Montant (€ HT)"],["origine","Origine"],["prochaine","Prochaine action"],["echeance","Échéance"],["besoin","Besoin"],["journal","Journal"]];
   const cell=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
   const val=(p,k)=>k==="etape"?(LIB[p.etape]||p.etape):k==="activite"?(p.activite==="conseil_cyber"?"Conseil cyber":"DragTak"):k==="journal"?(p.journal||[]).map(j=>j.d+" : "+j.t).join(" | "):p[k];
   const lignes=[cols.map(c=>cell(c[1])).join(";"),...items.map(p=>cols.map(([k])=>cell(val(p,k))).join(";"))];
