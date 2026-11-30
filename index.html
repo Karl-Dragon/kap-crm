@@ -67,6 +67,17 @@ textarea{min-height:70px;resize:vertical}
 .gate p{color:var(--mute);font-size:13px;margin:4px 0 12px}
 .hide{display:none!important}
 .amtbox{text-align:right;flex-shrink:0}.proba{font-size:12px;color:var(--mute);margin-top:2px;white-space:nowrap}
+.card.open{border-color:var(--acc)}
+.det{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);cursor:default}
+.det .lbl{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.03em;margin-top:8px}
+.det .txt{font-size:14px;white-space:pre-wrap;margin-top:2px}
+.det .entry{margin:6px 0}
+.dbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.dbar .btn{flex:1;min-width:110px;padding:9px;font-size:13px}
+.dbar select{flex:1;min-width:150px;padding:8px;font-size:13px}
+.dnote{display:none;gap:6px;margin-top:8px}.dnote.on{display:flex}
+.dnote textarea{min-height:44px}
+.dmsg{font-size:12px;color:var(--mute);margin-top:6px;min-height:14px}
 </style>
 </head>
 <body>
@@ -234,13 +245,54 @@ function render(){
   let v=filtre==="tous"?items:filtre==="actifs"?act:items.filter(p=>p.etape===filtre);
   v=[...v].sort((a,b)=>(a.echeance||"9999").localeCompare(b.echeance||"9999"));
   $("list").innerHTML=v.length?v.map(p=>`
-    <div class="card" data-id="${esc(p.id)}">
+    <div class="card${ouvert===p.id?" open":""}" data-id="${esc(p.id)}">
       <div class="row"><h3>${esc(p.unite)}</h3><span class="badge b-${esc(p.etape)}">${esc(LIB[p.etape]||p.etape)}</span></div>
       <div class="row"><div class="sub">${esc([p.activite==="conseil_cyber"?"Conseil cyber":"DragTak"+(p.verticale?" "+p.verticale:""),p.rattachement,p.interlocuteur].filter(Boolean).join(" · "))}</div><div class="amtbox">${Number(p.montant)?`<div class="amt">${eur(p.montant)}</div>`:""}<div class="proba">Probabilité de succès : ${Number(p.probabilite)||0} %</div></div></div>
       ${p.prochaine||p.echeance?`<div class="next${retard(p)?" late":""}">→ ${esc(p.prochaine||"Action")}${p.echeance?" · "+frDate(p.echeance):""}${retard(p)?" · EN RETARD":""}</div>`:""}
+      ${ouvert===p.id?details(p):""}
     </div>`).join(""):`<div class="empty">Aucun prospect ici.</div>`;
 }
-$("list").onclick=e=>{const c=e.target.closest(".card");if(c)ouvrir(items.find(p=>p.id===c.dataset.id))};
+let ouvert=null;
+function details(p){
+  const j=Array.isArray(p.journal)?p.journal.slice(-3).reverse():[];
+  return `<div class="det">
+    ${p.besoin?`<div class="lbl">Besoin</div><div class="txt">${esc(p.besoin)}</div>`:""}
+    ${p.origine?`<div class="lbl">Origine</div><div class="txt">${esc(p.origine)}</div>`:""}
+    <div class="lbl">Derniers échanges</div>
+    ${j.length?j.map(x=>`<div class="entry"><small>${frDate(x.d)}</small>${esc(x.t)}</div>`).join(""):`<div class="txt sub">Aucun échange noté.</div>`}
+    <div class="dbar">
+      <button class="btn" data-a="note">+ Ajouter une note</button>
+      <select data-a="etape">${ETAPES.map(([k,l])=>`<option value="${k}"${k===p.etape?" selected":""}>Étape : ${esc(l)}</option>`).join("")}</select>
+      <button class="btn pri" data-a="modif">Modifier la fiche</button>
+    </div>
+    <div class="dnote"><textarea placeholder="Ce qui s'est passé…"></textarea><button class="btn pri" data-a="okNote" style="flex:none;min-width:0">OK</button></div>
+    <div class="dmsg"></div>
+  </div>`;
+}
+async function maj(p,chg,msgEl){
+  const q={};for(const k of CHAMPS)q[k]=String(p[k]??"");
+  Object.assign(q,chg);q.id=p.id;q.journal=chg.journal||p.journal||[];
+  if(msgEl)msgEl.textContent="Enregistrement…";
+  const {error}=await sb.rpc("crm_enregistrer",{p:q});
+  if(error){if(msgEl)msgEl.textContent="Échec : "+error.message;return}
+  await charger();
+}
+$("list").onclick=e=>{
+  const c=e.target.closest(".card");if(!c)return;
+  const p=items.find(x=>x.id===c.dataset.id);
+  const a=e.target.closest("[data-a]")?.dataset.a;
+  if(a==="modif"){ouvrir(p);return}
+  if(a==="note"){const n=c.querySelector(".dnote");n.classList.toggle("on");n.querySelector("textarea").focus();return}
+  if(a==="okNote"){const t=c.querySelector(".dnote textarea").value.trim();if(t)maj(p,{journal:[...(p.journal||[]),{d:today(),t}]},c.querySelector(".dmsg"));return}
+  if(a==="etape")return;
+  if(e.target.closest(".det"))return;
+  ouvert=ouvert===p.id?null:p.id;render();
+};
+$("list").onchange=e=>{
+  if(e.target.dataset.a!=="etape")return;
+  const c=e.target.closest(".card"),p=items.find(x=>x.id===c.dataset.id),k=e.target.value;
+  maj(p,{etape:k,probabilite:String(PROBA[k]),journal:[...(p.journal||[]),{d:today(),t:"Étape : "+(LIB[p.etape]||p.etape)+" → "+(LIB[k]||k)}]},c.querySelector(".dmsg"));
+};
 
 function journal(){
   $("journal").innerHTML=journalTmp.length?[...journalTmp].reverse().map(j=>`<div class="entry"><small>${frDate(j.d)}</small>${esc(j.t)}</div>`).join(""):`<div class="sub">Aucun échange noté.</div>`;
