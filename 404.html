@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>DragTak · CRM</title>
+<title>KAP · CRM</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -66,6 +66,22 @@ textarea{min-height:70px;resize:vertical}
 .brand img{width:64px;height:78px;object-fit:contain}
 .gate p{color:var(--mute);font-size:13px;margin:4px 0 12px}
 .hide{display:none!important}
+body.e-firetac{--acc:#b3471d}body.e-conseil{--acc:#2c4a6b}
+@media (prefers-color-scheme:dark){body.e-firetac{--acc:#e07a4f}body.e-conseil{--acc:#7fa3c8}}
+.hub{max-width:900px;margin:0 auto;padding:24px 16px 48px}
+.hub .top{margin-bottom:20px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--t);border-radius:14px;padding:20px;font:inherit;color:var(--ink);cursor:pointer;min-height:190px;transition:transform .1s,box-shadow .1s}
+.tile:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.tile .ic{width:56px;height:56px;border-radius:12px;background:#000;display:flex;align-items:center;justify-content:center}
+.tile .ic img,.tile .ic svg{width:34px;height:40px;object-fit:contain}
+.tile b{font-size:19px;letter-spacing:.03em}
+.tile small{color:var(--mute);font-size:13px;line-height:1.35}
+.tile .cnt{margin-top:auto;font-size:13px;font-weight:600;color:var(--t)}
+.t-dragtak{--t:#2f4f3a}.t-firetac{--t:#b3471d}.t-conseil{--t:#2c4a6b}
+@media (prefers-color-scheme:dark){.t-dragtak{--t:#7fae8c}.t-firetac{--t:#e07a4f}.t-conseil{--t:#7fa3c8}}
+.back{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.ttl{display:flex;align-items:center;gap:10px}
 .amtbox{text-align:right;flex-shrink:0}.proba{font-size:12px;color:var(--mute);margin-top:2px;white-space:nowrap}
 .card.open{border-color:var(--acc)}
 .det{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);cursor:default}
@@ -93,7 +109,7 @@ textarea{min-height:70px;resize:vertical}
 <!-- CONNEXION -->
 <section class="gate hide" id="vLogin">
   <div class="brand"><img src="logo-vert.svg" alt="Logo DragTak"></div>
-  <h1>DragTak · CRM</h1>
+  <h1>KAP · CRM</h1>
   <p>Accès réservé.</p>
   <form id="fLogin">
     <label>Identifiant</label><input id="lId" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="gestion.kap.01" required>
@@ -116,10 +132,21 @@ textarea{min-height:70px;resize:vertical}
   </form>
 </section>
 
+<!-- ACCUEIL : choix de l'espace -->
+<div class="hide hub" id="vHub">
+  <div class="top"><h1>KAP · CRM</h1><button class="link" id="logout2">Se déconnecter</button></div>
+  <div class="tiles">
+    <button class="tile t-dragtak" data-e="dragtak"><span class="ic"><img src="logo-vert.svg" alt=""></span><b>DragTak CRM</b><small>Armées, unités, réserve : cartographie tactique et suivi de position.</small><span class="cnt" id="cnt-dragtak">–</span></button>
+    <button class="tile t-firetac" data-e="firetac"><span class="ic"><svg viewBox="0 0 24 28" aria-hidden="true"><path fill="#e07a4f" d="M12 1c1 4.5 6 7 6 13a6 6 0 0 1-12 0c0-3 1.6-5 3-6.3-.1 2.2.8 3.8 2.3 4.5C10.8 8.5 11.6 4.6 12 1z"/><path fill="#f6c453" d="M12 13c.6 2 3 3.2 3 6a3 3 0 0 1-6 0c0-1.6 1-2.7 1.8-3.3.1 1 .6 1.7 1.3 2-.4-1.6-.4-3.1-.1-4.7z"/></svg></span><b>FireTac CRM</b><small>SDIS, Sécurité civile, feux de forêt, incendie et secours.</small><span class="cnt" id="cnt-firetac">–</span></button>
+    <button class="tile t-conseil" data-e="conseil"><span class="ic"><svg viewBox="0 0 24 28" aria-hidden="true"><path fill="#7fa3c8" d="M12 1 3 4.5v8.2c0 6 3.9 11.4 9 13.3 5.1-1.9 9-7.3 9-13.3V4.5L12 1z"/><path fill="#000" d="M10.6 17.6 7 14l1.6-1.6 2 2 4.8-4.8L17 11.2z"/></svg></span><b>KAP Conseil CRM</b><small>Conseil en cybersécurité : audits, conformité, sensibilisation.</small><span class="cnt" id="cnt-conseil">–</span></button>
+  </div>
+  <div class="status" id="hubStatus"></div>
+</div>
+
 <!-- CRM -->
 <div class="hide" id="vApp">
 <header>
-  <div class="top"><h1>DragTak · CRM</h1><div><button class="link" id="expCsv">Export Excel</button> · <button class="link" id="expJson">Sauvegarde</button> · <button class="link" id="logout">Se déconnecter</button></div></div>
+  <div class="top"><div class="ttl"><button class="back" id="retour" title="Revenir aux trois espaces">← Accueil</button><h1 id="appTitre">DragTak · CRM</h1></div><div><button class="link" id="expCsv">Export Excel</button> · <button class="link" id="expJson">Sauvegarde</button> · <button class="link" id="logout">Se déconnecter</button></div></div>
   <div class="kpis">
     <div class="kpi"><b id="kActifs">–</b><span>prospects actifs</span></div>
     <div class="kpi"><b id="kMontant">–</b><span id="kMontantSub">pondéré · en jeu –</span></div>
@@ -138,15 +165,15 @@ textarea{min-height:70px;resize:vertical}
   <div class="panel">
     <h2 id="fTitle">Nouveau prospect</h2>
     <form id="form">
-      <label>Unité</label><input name="unite" required placeholder="ex. 13e DBLE · section de réserve">
+      <label id="lbUnite">Unité</label><input name="unite" required placeholder="ex. 13e DBLE · section de réserve">
       <label>Logo</label><div class="logoedit"><div class="clogo" id="fLogoPrev"></div><label class="btn" style="flex:none;min-width:0;margin:0;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink)">Choisir une image<input type="file" id="fLogoFile" accept="image/*" hidden></label><button type="button" class="btn" id="fLogoDel" style="flex:none;min-width:0">Retirer</button></div>
       <label>Rattachement</label><input name="rattachement" placeholder="régiment, brigade">
       <label>Interlocuteur (fonction)</label><input name="interlocuteur" placeholder="ex. chef de section">
       <label>Contact (nom)</label><input name="contact_nom" placeholder="ex. Capitaine Dupont">
       <div class="two"><div><label>E-mail</label><input name="contact_email" type="email" inputmode="email"></div><div><label>Téléphone</label><input name="contact_tel" type="tel" inputmode="tel"></div></div>
       <div class="two">
-        <div><label>Activité</label><select name="activite"><option value="dragtak">DragTak</option><option value="conseil_cyber">Conseil cyber</option></select></div>
-        <div><label>Verticale</label><input name="verticale" list="verticales" placeholder="défense…"><datalist id="verticales"><option value="défense"><option value="pompiers"><option value="chasse"><option value="sport automobile"><option value="grands événements"></datalist></div>
+        <div><label>Activité</label><select name="activite"><option value="dragtak">DragTak</option><option value="firetac">FireTac</option><option value="conseil_cyber">KAP Conseil</option></select></div>
+        <div><label>Verticale</label><input name="verticale" list="verticales" placeholder="défense…"><datalist id="verticales"></datalist></div>
       </div>
       <div class="two">
         <div><label>Étape</label><select name="etape" id="fEtape"></select></div>
@@ -185,9 +212,21 @@ const SUPABASE_CLE="sb_publishable_TYPWbJo5pv_gr2KEd4uM6g_cWUI-8wX";
 const DOMAINE="@dragtak.fr";
 
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_CLE,{auth:{storageKey:"kap-crm-"+new URL(SUPABASE_URL).hostname.split(".")[0],persistSession:true,autoRefreshToken:true}});
-const ETAPES=[["contact","1er contact"],["qualifie","Besoin qualifié"],["essai","Démo / essai"],["devis","Devis"],["signe","Signé"],["perdu","Perdu"]];
-const LIB=Object.fromEntries(ETAPES);
-let items=[],filtre="actifs",courant=null,journalTmp=[];
+// ---- Les trois espaces : même CRM, vocabulaire propre à chacun ----
+const ESPACES={
+  dragtak:{act:"dragtak",nom:"DragTak",unite:"Unité",ph:{unite:"ex. 13e DBLE · section de réserve",rattachement:"régiment, brigade",interlocuteur:"ex. chef de section",contact_nom:"ex. Capitaine Dupont",besoin:"niveau, nombre d'utilisateurs, usage, date visée, contraintes, budget"},
+    verticales:["défense","réserve","gendarmerie","chasse","sport automobile","grands événements"],defV:"défense",
+    etapes:[["contact","1er contact"],["qualifie","Besoin qualifié"],["essai","Démo / essai"],["devis","Devis"],["signe","Signé"],["perdu","Perdu"]]},
+  firetac:{act:"firetac",nom:"FireTac",unite:"Organisme",ph:{unite:"ex. SDIS 83 · Var",rattachement:"zone de défense, catégorie de SDIS (A, B, C)",interlocuteur:"ex. chef du groupement opérations, DDSIS, chef SIC",contact_nom:"ex. Colonel Martin",besoin:"feux de forêt / secours, nombre de postes et de colonnes, saison visée, interopérabilité (ANTARES, NexSIS), budget, mode d'achat (UGAP, marché public)"},
+    verticales:["SDIS","Sécurité civile (UIISC, FORMISC)","BSPP / BMPM","ENSOSP","Préfecture / zone de défense","ONF / DFCI","Collectivité"],defV:"SDIS",
+    etapes:[["contact","1er contact"],["qualifie","Besoin exprimé"],["essai","Démo / expérimentation"],["devis","Offre / marché"],["signe","Commande"],["perdu","Perdu"]]},
+  conseil:{act:"conseil_cyber",nom:"KAP Conseil",unite:"Client",ph:{unite:"ex. PME industrielle · Lyon",rattachement:"groupe, secteur",interlocuteur:"ex. DSI, RSSI, dirigeant",contact_nom:"ex. M. Durand",besoin:"audit, conformité (NIS2, RGPD), sensibilisation, accompagnement, échéance, budget"},
+    verticales:["industrie","santé","collectivité","défense","PME / ETI","éducation"],defV:"",
+    etapes:[["contact","1er contact"],["qualifie","Besoin qualifié"],["essai","Cadrage / atelier"],["devis","Proposition"],["signe","Signé"],["perdu","Perdu"]]}
+};
+const ACT2E={dragtak:"dragtak",firetac:"firetac",conseil_cyber:"conseil"};
+let espace="dragtak",ETAPES=ESPACES.dragtak.etapes,LIB=Object.fromEntries(ETAPES);
+let tous=[],items=[],filtre="actifs",courant=null,journalTmp=[];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
@@ -196,7 +235,25 @@ const frDate=d=>d?new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{day:"2-dig
 const actif=p=>p.etape!=="signe"&&p.etape!=="perdu";
 const retard=p=>actif(p)&&p.echeance&&p.echeance<today();
 
-function vue(v){for(const id of ["vLogin","vMdp","vApp"])$(id).classList.toggle("hide",id!==v)}
+function vue(v){for(const id of ["vLogin","vMdp","vHub","vApp"])$(id).classList.toggle("hide",id!==v)}
+
+// ---- Navigation : #dragtak, #firetac, #conseil ; sans # = accueil ----
+function route(){
+  const e=location.hash.slice(1);
+  if(!ESPACES[e]){document.body.className="";document.title="KAP · CRM";vue("vHub");compter();return}
+  espace=e;const E=ESPACES[e];ETAPES=E.etapes;LIB=Object.fromEntries(ETAPES);
+  document.body.className="e-"+e;document.title=E.nom+" · CRM";$("appTitre").textContent=E.nom+" · CRM";
+  $("lbUnite").textContent=E.unite;const f=$("form").elements;
+  for(const k in E.ph)f[k].placeholder=E.ph[k];
+  $("verticales").innerHTML=E.verticales.map(v=>`<option value="${esc(v)}">`).join("");
+  $("fEtape").innerHTML=ETAPES.map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join("");
+  filtre="actifs";ouvert=null;vue("vApp");filtrer();render();
+}
+function filtrer(){items=tous.filter(p=>(ACT2E[p.activite]||"dragtak")===espace)}
+function compter(){for(const e in ESPACES){const l=tous.filter(p=>(ACT2E[p.activite]||"dragtak")===e);$("cnt-"+e).textContent=l.filter(actif).length+" en cours · "+l.length+" au total"}}
+document.querySelectorAll(".tile").forEach(t=>t.onclick=()=>{location.hash=t.dataset.e});
+$("retour").onclick=()=>{location.hash=""};
+window.addEventListener("hashchange",()=>{if($("vLogin").classList.contains("hide")&&$("vMdp").classList.contains("hide"))route()});
 
 // ---- Connexion ----
 $("fLogin").onsubmit=async e=>{
@@ -207,7 +264,8 @@ $("fLogin").onsubmit=async e=>{
   if(error){$("lErr").textContent="Identifiant ou mot de passe incorrect.";return}
   $("lMdp").value="";demarrer();
 };
-$("logout").onclick=async()=>{await sb.auth.signOut({scope:"local"});items=[];vue("vLogin")};
+const deconnexion=async()=>{await sb.auth.signOut({scope:"local"});tous=items=[];history.replaceState(null,"",location.pathname);document.body.className="";vue("vLogin")};
+$("logout").onclick=deconnexion;$("logout2").onclick=deconnexion;
 
 $("fMdp").onsubmit=async e=>{
   e.preventDefault();const a=$("m1").value,b=$("m2").value;$("mErr").textContent="";
@@ -224,7 +282,7 @@ async function demarrer(){
   const {data:{session}}=await sb.auth.getSession();
   if(!session){vue("vLogin");return}
   if(session.user.user_metadata?.mdp_provisoire){vue("vMdp");return}
-  vue("vApp");charger();
+  route();charger();
 }
 
 // ---- Données ----
@@ -232,11 +290,10 @@ async function charger(){
   $("status").className="status";$("status").textContent="Chargement…";
   const {data,error}=await sb.rpc("crm_liste");
   if(error&&/key|jwt|token/i.test(error.message)){await sb.auth.signOut({scope:"local"});vue("vLogin");$("lErr").textContent="Session expirée : reconnectez-vous.";return}
-  if(error){$("status").className="status err";$("status").textContent=/ACCES/.test(error.message)?"Ce compte n'a pas accès au CRM.":"Lecture impossible : "+error.message;items=[];render();return}
-  items=data||[];$("status").textContent="";render();montrerFlash();
+  if(error){const m=/ACCES/.test(error.message)?"Ce compte n'a pas accès au CRM.":"Lecture impossible : "+error.message;$("status").className=$("hubStatus").className="status err";$("status").textContent=$("hubStatus").textContent=m;tous=items=[];render();return}
+  tous=data||[];filtrer();$("status").textContent=$("hubStatus").textContent="";compter();render();montrerFlash();
 }
 
-$("fEtape").innerHTML=ETAPES.map(([k,l])=>`<option value="${k}">${l}</option>`).join("");
 $("fEtape").onchange=e=>{$("form").elements.probabilite.value=PROBA[e.target.value]};
 function chips(){
   const f=[["actifs","En cours"],["tous","Tous"],...ETAPES];
@@ -270,7 +327,7 @@ function render(){
   $("list").innerHTML=v.length?v.map(p=>`
     <div class="card${ouvert===p.id?" open":""}" data-id="${esc(p.id)}">
       <div class="row"><div class="who">${logoHtml(p)}<h3>${esc(p.unite)}</h3></div><span class="badge b-${esc(p.etape)}">${esc(LIB[p.etape]||p.etape)}</span></div>
-      <div class="row"><div class="sub">${esc([p.activite==="conseil_cyber"?"Conseil cyber":"DragTak"+(p.verticale?" "+p.verticale:""),p.rattachement,p.interlocuteur].filter(Boolean).join(" · "))}</div><div class="amtbox">${Number(p.montant)?`<div class="amt">${eur(p.montant)}</div>`:""}<div class="proba">Probabilité de succès : ${Number(p.probabilite)||0} %</div></div></div>
+      <div class="row"><div class="sub">${esc([p.verticale,p.rattachement,p.interlocuteur].filter(Boolean).join(" · "))}</div><div class="amtbox">${Number(p.montant)?`<div class="amt">${eur(p.montant)}</div>`:""}<div class="proba">Probabilité de succès : ${Number(p.probabilite)||0} %</div></div></div>
       ${p.prochaine||p.echeance?`<div class="next${retard(p)?" late":""}">→ ${esc(p.prochaine||"Action")}${p.echeance?" · "+frDate(p.echeance):""}${retard(p)?" · EN RETARD":""}</div>`:""}
       ${ouvert===p.id?details(p):""}
     </div>`).join(""):`<div class="empty">Aucun prospect ici.</div>`;
@@ -335,7 +392,7 @@ const PROBA={contact:10,qualifie:25,essai:50,devis:70,signe:100,perdu:0};
 function ouvrir(p){
   courant=p||null;const f=$("form");f.reset();$("fErr").textContent="";logoTmp=p?.logo||"";logoPrev();
   $("fTitle").textContent=p?p.unite:"Nouveau prospect";
-  const def={etape:"contact",activite:"dragtak",verticale:"défense",probabilite:10};
+  const E=ESPACES[espace],def={etape:"contact",activite:E.act,verticale:E.defV,probabilite:10};
   for(const k of CHAMPS)f.elements[k].value=p?.[k]??(def[k]??"");
   if(p&&!Number(p.montant))f.elements.montant.value="";
   journalTmp=Array.isArray(p?.journal)?[...p.journal]:[];journal();$("jText").value="";
@@ -377,15 +434,15 @@ function telecharger(nom,contenu,type){
 }
 const stamp=()=>today().replaceAll("-","");
 $("expCsv").onclick=()=>{
-  const cols=[["unite","Unité"],["rattachement","Rattachement"],["interlocuteur","Interlocuteur"],["contact_nom","Contact"],["contact_email","E-mail"],["contact_tel","Téléphone"],["activite","Activité"],["verticale","Verticale"],["etape","Étape"],["probabilite","Probabilité (%)"],["montant","Montant (€ HT)"],["origine","Origine"],["prochaine","Prochaine action"],["echeance","Échéance"],["besoin","Besoin"],["journal","Journal"]];
+  const cols=[["unite",ESPACES[espace].unite],["rattachement","Rattachement"],["interlocuteur","Interlocuteur"],["contact_nom","Contact"],["contact_email","E-mail"],["contact_tel","Téléphone"],["activite","Activité"],["verticale","Verticale"],["etape","Étape"],["probabilite","Probabilité (%)"],["montant","Montant (€ HT)"],["origine","Origine"],["prochaine","Prochaine action"],["echeance","Échéance"],["besoin","Besoin"],["journal","Journal"]];
   const cell=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
-  const val=(p,k)=>k==="etape"?(LIB[p.etape]||p.etape):k==="activite"?(p.activite==="conseil_cyber"?"Conseil cyber":"DragTak"):k==="journal"?(p.journal||[]).map(j=>j.d+" : "+j.t).join(" | "):p[k];
+  const val=(p,k)=>k==="etape"?(LIB[p.etape]||p.etape):k==="activite"?(ESPACES[ACT2E[p.activite]]?.nom||p.activite):k==="journal"?(p.journal||[]).map(j=>j.d+" : "+j.t).join(" | "):p[k];
   const lignes=[cols.map(c=>cell(c[1])).join(";"),...items.map(p=>cols.map(([k])=>cell(val(p,k))).join(";"))];
-  telecharger("KAP-CRM-"+stamp()+".csv","﻿"+lignes.join("\r\n"),"text/csv;charset=utf-8");
+  telecharger("KAP-CRM-"+ESPACES[espace].nom.replace(/\s/g,"")+"-"+stamp()+".csv","﻿"+lignes.join("\r\n"),"text/csv;charset=utf-8");
 };
-$("expJson").onclick=()=>telecharger("KAP-CRM-sauvegarde-"+stamp()+".json",JSON.stringify({export:new Date().toISOString(),prospects:items},null,2),"application/json");
+$("expJson").onclick=()=>telecharger("KAP-CRM-sauvegarde-"+stamp()+".json",JSON.stringify({export:new Date().toISOString(),prospects:tous},null,2),"application/json");
 
-function rechargerSiLibre(){if($("vApp").classList.contains("hide")||$("sheet").classList.contains("open"))return;if([...document.querySelectorAll(".dnote textarea")].some(t=>t.value.trim()))return;charger()}
+function rechargerSiLibre(){if(($("vApp").classList.contains("hide")&&$("vHub").classList.contains("hide"))||$("sheet").classList.contains("open"))return;if([...document.querySelectorAll(".dnote textarea")].some(t=>t.value.trim()))return;charger()}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)rechargerSiLibre()});
 window.addEventListener("focus",rechargerSiLibre);
 
