@@ -71,6 +71,12 @@ body.garde{min-height:100vh;background:#0b1323 url(kap-fond.jpg) 70% center/cove
 body.garde .gate{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 12px 40px rgba(0,0,0,.45)}
 body.garde .brand{background:transparent;border:1px solid var(--line)}
 body.garde input{color-scheme:dark}
+body.garde .tile{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 12px 40px rgba(0,0,0,.35)}
+body.garde .tile:hover{box-shadow:0 14px 44px rgba(0,0,0,.55);background:rgba(16,27,48,.82)}
+body.garde .t-dragtak{--t:#7fae8c}body.garde .t-firetac{--t:#e07a4f}body.garde .t-conseil{--t:#8fab93}
+body.garde .hub{padding-top:40px}
+@media (min-width:700px){body.garde .hub{padding-top:calc(max(100vh,56.3vw)*.17)}}
+body.garde .t-conseil .ic{border:1px solid var(--line)}body.garde .hk{background:transparent;border:1px solid var(--line)}
 body.e-firetac{--acc:#b3471d}body.e-conseil{--acc:#1e3350}
 @media (prefers-color-scheme:dark){body.e-firetac{--acc:#e07a4f}body.e-conseil{--acc:#8fab93}}
 .hub{max-width:900px;margin:0 auto;padding:24px 16px 48px}
@@ -242,7 +248,7 @@ const frDate=d=>d?new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{day:"2-dig
 const actif=p=>p.etape!=="signe"&&p.etape!=="perdu";
 const retard=p=>actif(p)&&p.echeance&&p.echeance<today();
 
-function vue(v){for(const id of ["vLogin","vMdp","vHub","vApp"])$(id).classList.toggle("hide",id!==v);document.body.classList.toggle("garde",v==="vLogin"||v==="vMdp")}
+function vue(v){for(const id of ["vLogin","vMdp","vHub","vApp"])$(id).classList.toggle("hide",id!==v);document.body.classList.toggle("garde",v==="vLogin"||v==="vMdp"||v==="vHub")}
 
 // ---- Navigation : #dragtak, #firetac, #conseil ; sans # = accueil ----
 function route(){
