@@ -85,6 +85,17 @@ body.garde .hub{padding-top:40px}
 @media (min-width:700px){body.garde .hub{padding-top:calc(max(100vh,56.3vw)*.17)}}
 body.garde .t-conseil .ic{border:1px solid var(--line)}
 @media (min-width:700px){body.garde .hub{max-width:1080px}body.garde .tiles{zoom:1.2}}
+/* Variante DragTak : style des slides DragTak (noir, blanc, intitulés machine à écrire), toile de réseau en noir et blanc */
+body.e-dragtak{background:#000 url(dragtak-fond.jpg) right bottom/cover no-repeat;min-height:100vh;--bg:rgba(255,255,255,.06);--card:rgba(10,10,10,.78);--ink:#f4f4f4;--mute:#a6a6a6;--line:rgba(255,255,255,.16);--acc:#4f7a5c;color-scheme:dark}
+@media (min-width:700px){body.e-dragtak{background-attachment:fixed}}
+body.e-dragtak .kpi,body.e-dragtak .card,body.e-dragtak .chip{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+body.e-dragtak .panel{background:#0d0d0d;border:1px solid var(--line)}
+body.e-dragtak .kpi span,body.e-dragtak .det .lbl,body.e-dragtak label,body.e-dragtak .proba,body.e-dragtak .chip,body.e-dragtak .badge,body.e-dragtak .next{font-family:"Courier New",Courier,ui-monospace,monospace;letter-spacing:.02em}
+body.e-dragtak .chip.on{border-color:#7fae8c}
+body.e-dragtak .back{background:rgba(255,255,255,.06);color:#fff}
+body.e-dragtak .clogo{background:#fff}body.e-dragtak .clogo.vide{background:rgba(255,255,255,.1);color:#ddd}
+body.e-dragtak .confirm{background:rgba(198,40,40,.15);color:#ff8a80}
+body.e-dragtak .next.late{color:#ff6b6b}
 @media (min-width:700px){#vApp{zoom:1.2}.sheet .panel{zoom:1.2;max-height:calc(92vh / 1.2)}}body.garde .hk{background:transparent;border:1px solid var(--line)}
 body.e-firetak{--acc:#b3471d}body.e-conseil{--acc:#1e3350}
 @media (prefers-color-scheme:dark){body.e-firetak{--acc:#e07a4f}body.e-conseil{--acc:#8fab93}}
