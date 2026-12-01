@@ -100,8 +100,8 @@ body.e-dragtak .confirm{background:rgba(198,40,40,.15);color:#ff8a80}
 body.e-dragtak .next.late{color:#ff6b6b}
 .tile .ic.ic-ft{overflow:hidden;background:#0B1430}.tile .ic.ic-ft img{width:100%;height:100%;object-fit:cover}
 /* Variante FireTak : charte FireTak × KAP (bleu nuit, braise / flamme / ambre, Inter), réseau traversé par le front de feu */
-body.e-firetak{background:#060A18 url(firetak-foret.jpg) center bottom/cover no-repeat;min-height:100vh;font-family:Inter,"Helvetica Neue",Arial,sans-serif;--bg:rgba(243,244,248,.05);--card:rgba(17,28,61,.72);--ink:#F3F4F8;--mute:#8C95AB;--line:rgba(140,149,171,.25);--acc:#FF6B2C;--red:#E0402A;color-scheme:dark}
-@media (min-width:700px){body.e-firetak{background-attachment:fixed}}
+body.e-firetak{background:#03091a;min-height:100vh;font-family:Inter,"Helvetica Neue",Arial,sans-serif;--bg:rgba(243,244,248,.05);--card:rgba(17,28,61,.72);--ink:#F3F4F8;--mute:#8C95AB;--line:rgba(140,149,171,.25);--acc:#FF6B2C;--red:#E0402A;color-scheme:dark}
+body.e-firetak::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:#03091a url(firetak-foret.jpg) center bottom/cover no-repeat}
 body.e-firetak .kpi,body.e-firetak .card,body.e-firetak .chip,body.e-firetak .tbtn,body.e-firetak .back{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 body.e-firetak .kpi,body.e-firetak .card,body.e-firetak .chip,body.e-firetak .tbtn,body.e-firetak .back,body.e-firetak .btn,body.e-firetak input,body.e-firetak select,body.e-firetak textarea{border-radius:6px}
 body.e-firetak .kpi span,body.e-firetak label,body.e-firetak .det .lbl{font-weight:500;text-transform:uppercase;letter-spacing:.14em;font-size:11px;color:#8C95AB}
