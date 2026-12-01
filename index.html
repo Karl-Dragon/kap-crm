@@ -80,14 +80,14 @@ body.garde .wordmark{display:block}
 @media (max-width:699px){body.garde .hub.hub{padding-top:84px}body.garde .gate{margin-top:84px}}
 body.garde .tile{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 12px 40px rgba(0,0,0,.35)}
 body.garde .tile:hover{box-shadow:0 14px 44px rgba(0,0,0,.55);background:rgba(16,27,48,.82)}
-body.garde .t-dragtak{--t:#7fae8c}body.garde .t-firetac{--t:#e07a4f}body.garde .t-conseil{--t:#8fab93}
+body.garde .t-dragtak{--t:#7fae8c}body.garde .t-firetak{--t:#e07a4f}body.garde .t-conseil{--t:#8fab93}
 body.garde .hub{padding-top:40px}
 @media (min-width:700px){body.garde .hub{padding-top:calc(max(100vh,56.3vw)*.17)}}
 body.garde .t-conseil .ic{border:1px solid var(--line)}
 @media (min-width:700px){body.garde .hub{max-width:1080px}body.garde .tiles{zoom:1.2}}
 @media (min-width:700px){#vApp{zoom:1.2}.sheet .panel{zoom:1.2;max-height:calc(92vh / 1.2)}}body.garde .hk{background:transparent;border:1px solid var(--line)}
-body.e-firetac{--acc:#b3471d}body.e-conseil{--acc:#1e3350}
-@media (prefers-color-scheme:dark){body.e-firetac{--acc:#e07a4f}body.e-conseil{--acc:#8fab93}}
+body.e-firetak{--acc:#b3471d}body.e-conseil{--acc:#1e3350}
+@media (prefers-color-scheme:dark){body.e-firetak{--acc:#e07a4f}body.e-conseil{--acc:#8fab93}}
 .hub{max-width:900px;margin:0 auto;padding:24px 16px 48px}
 .hub .top{margin-bottom:20px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
@@ -98,8 +98,8 @@ body.e-firetac{--acc:#b3471d}body.e-conseil{--acc:#1e3350}
 .tile b{font-size:19px;letter-spacing:.03em}
 .tile small{color:var(--mute);font-size:13px;line-height:1.35}
 .tile .cnt{margin-top:auto;font-size:13px;font-weight:600;color:var(--t)}
-.t-dragtak{--t:#2f4f3a}.t-firetac{--t:#b3471d}.t-conseil{--t:#1e3350}
-@media (prefers-color-scheme:dark){.t-dragtak{--t:#7fae8c}.t-firetac{--t:#e07a4f}.t-conseil{--t:#8fab93}}
+.t-dragtak{--t:#2f4f3a}.t-firetak{--t:#b3471d}.t-conseil{--t:#1e3350}
+@media (prefers-color-scheme:dark){.t-dragtak{--t:#7fae8c}.t-firetak{--t:#e07a4f}.t-conseil{--t:#8fab93}}
 .back{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .ttl{display:flex;align-items:center;gap:10px}
 .t-conseil .ic,.hk{background:#0e1626}.t-conseil .ic img{width:40px;height:44px}
@@ -173,7 +173,7 @@ body.e-firetac{--acc:#b3471d}body.e-conseil{--acc:#1e3350}
   <div class="top"><div class="ttl"><span class="hk"><img src="kap-k.svg" alt=""></span><h1>KAP · CRM</h1></div><div><button class="link" id="chgMdp">Changer mon mot de passe</button> · <button class="link" id="logout2">Se déconnecter</button></div></div>
   <div class="tiles">
     <button class="tile t-dragtak" data-e="dragtak"><span class="ic"><img src="logo-vert.svg" alt=""></span><b>DragTak CRM</b><small>Armées, unités, réserve : cartographie tactique et suivi de position.</small><span class="cnt" id="cnt-dragtak">–</span></button>
-    <button class="tile t-firetac" data-e="firetac"><span class="ic"><svg viewBox="0 0 24 28" aria-hidden="true"><path fill="#e07a4f" d="M12 1c1 4.5 6 7 6 13a6 6 0 0 1-12 0c0-3 1.6-5 3-6.3-.1 2.2.8 3.8 2.3 4.5C10.8 8.5 11.6 4.6 12 1z"/><path fill="#f6c453" d="M12 13c.6 2 3 3.2 3 6a3 3 0 0 1-6 0c0-1.6 1-2.7 1.8-3.3.1 1 .6 1.7 1.3 2-.4-1.6-.4-3.1-.1-4.7z"/></svg></span><b>FireTac CRM</b><small>SDIS, Sécurité civile, feux de forêt, incendie et secours.</small><span class="cnt" id="cnt-firetac">–</span></button>
+    <button class="tile t-firetak" data-e="firetak"><span class="ic"><svg viewBox="0 0 24 28" aria-hidden="true"><path fill="#e07a4f" d="M12 1c1 4.5 6 7 6 13a6 6 0 0 1-12 0c0-3 1.6-5 3-6.3-.1 2.2.8 3.8 2.3 4.5C10.8 8.5 11.6 4.6 12 1z"/><path fill="#f6c453" d="M12 13c.6 2 3 3.2 3 6a3 3 0 0 1-6 0c0-1.6 1-2.7 1.8-3.3.1 1 .6 1.7 1.3 2-.4-1.6-.4-3.1-.1-4.7z"/></svg></span><b>FireTak CRM</b><small>SDIS, Sécurité civile, feux de forêt, incendie et secours.</small><span class="cnt" id="cnt-firetak">–</span></button>
     <button class="tile t-conseil" data-e="conseil"><span class="ic"><img src="kap-k.svg" alt=""></span><b>KAP Conseil CRM</b><small>Conseil en cybersécurité : audits, conformité, sensibilisation.</small><span class="cnt" id="cnt-conseil">–</span></button>
   </div>
   <div class="status" id="hubStatus"></div>
@@ -208,7 +208,7 @@ body.e-firetac{--acc:#b3471d}body.e-conseil{--acc:#1e3350}
       <label>Contact (nom)</label><input name="contact_nom" placeholder="ex. Capitaine Dupont">
       <div class="two"><div><label>E-mail</label><input name="contact_email" type="email" inputmode="email"></div><div><label>Téléphone</label><input name="contact_tel" type="tel" inputmode="tel"></div></div>
       <div class="two">
-        <div><label>Activité</label><select name="activite"><option value="dragtak">DragTak</option><option value="firetac">FireTac</option><option value="conseil_cyber">KAP Conseil</option></select></div>
+        <div><label>Activité</label><select name="activite"><option value="dragtak">DragTak</option><option value="firetak">FireTak</option><option value="conseil_cyber">KAP Conseil</option></select></div>
         <div><label>Verticale</label><input name="verticale" list="verticales" placeholder="défense…"><datalist id="verticales"></datalist></div>
       </div>
       <div class="two">
@@ -256,14 +256,14 @@ const ESPACES={
   dragtak:{act:"dragtak",nom:"DragTak",unite:"Unité",ph:{unite:"ex. 13e DBLE · section de réserve",rattachement:"régiment, brigade",interlocuteur:"ex. chef de section",contact_nom:"ex. Capitaine Dupont",besoin:"niveau, nombre d'utilisateurs, usage, date visée, contraintes, budget"},
     verticales:["défense","réserve","gendarmerie","chasse","sport automobile","grands événements"],defV:"défense",
     etapes:[["contact","1er contact"],["qualifie","Besoin qualifié"],["essai","Démo / essai"],["devis","Devis"],["signe","Signé"],["perdu","Perdu"]]},
-  firetac:{act:"firetac",nom:"FireTac",unite:"Organisme",ph:{unite:"ex. SDIS 83 · Var",rattachement:"zone de défense, catégorie de SDIS (A, B, C)",interlocuteur:"ex. chef du groupement opérations, DDSIS, chef SIC",contact_nom:"ex. Colonel Martin",besoin:"feux de forêt / secours, nombre de postes et de colonnes, saison visée, interopérabilité (ANTARES, NexSIS), budget, mode d'achat (UGAP, marché public)"},
+  firetak:{act:"firetak",nom:"FireTak",unite:"Organisme",ph:{unite:"ex. SDIS 83 · Var",rattachement:"zone de défense, catégorie de SDIS (A, B, C)",interlocuteur:"ex. chef du groupement opérations, DDSIS, chef SIC",contact_nom:"ex. Colonel Martin",besoin:"feux de forêt / secours, nombre de postes et de colonnes, saison visée, interopérabilité (ANTARES, NexSIS), budget, mode d'achat (UGAP, marché public)"},
     verticales:["SDIS","Sécurité civile (UIISC, FORMISC)","BSPP / BMPM","ENSOSP","Préfecture / zone de défense","ONF / DFCI","Collectivité"],defV:"SDIS",
     etapes:[["contact","1er contact"],["qualifie","Besoin exprimé"],["essai","Démo / expérimentation"],["devis","Offre / marché"],["signe","Commande"],["perdu","Perdu"]]},
   conseil:{act:"conseil_cyber",nom:"KAP Conseil",unite:"Client",ph:{unite:"ex. PME industrielle · Lyon",rattachement:"groupe, secteur",interlocuteur:"ex. DSI, RSSI, dirigeant",contact_nom:"ex. M. Durand",besoin:"audit, conformité (NIS2, RGPD), sensibilisation, accompagnement, échéance, budget"},
     verticales:["industrie","santé","collectivité","défense","PME / ETI","éducation"],defV:"",
     etapes:[["contact","1er contact"],["qualifie","Besoin qualifié"],["essai","Cadrage / atelier"],["devis","Proposition"],["signe","Signé"],["perdu","Perdu"]]}
 };
-const ACT2E={dragtak:"dragtak",firetac:"firetac",conseil_cyber:"conseil"};
+const ACT2E={dragtak:"dragtak",firetak:"firetak",conseil_cyber:"conseil"};
 let espace="dragtak",ETAPES=ESPACES.dragtak.etapes,LIB=Object.fromEntries(ETAPES);
 let tous=[],items=[],filtre="actifs",courant=null,journalTmp=[];
 const $=id=>document.getElementById(id);
@@ -277,8 +277,9 @@ const retard=p=>actif(p)&&p.echeance&&p.echeance<today();
 function vue(v){for(const id of ["vLogin","vOubli","vMdp","vHub","vApp"])$(id).classList.toggle("hide",id!==v);document.body.classList.toggle("garde",["vLogin","vOubli","vMdp","vHub"].includes(v));document.body.classList.toggle("centre",["vLogin","vOubli","vMdp"].includes(v))}
 function ecranMdp(intro,annulable){$("mIntro").textContent=intro;$("mAnnuler").classList.toggle("hide",!annulable);$("m1").value=$("m2").value="";$("mErr").textContent="";vue("vMdp")}
 
-// ---- Navigation : #dragtak, #firetac, #conseil ; sans # = accueil ----
+// ---- Navigation : #dragtak, #firetak, #conseil ; sans # = accueil ----
 function route(){
+  if(location.hash==="#firetac"){history.replaceState(null,"",location.pathname+"#firetak")}
   const e=location.hash.slice(1);
   if(!ESPACES[e]){document.body.className="";document.title="KAP · CRM";vue("vHub");compter();return}
   espace=e;const E=ESPACES[e];ETAPES=E.etapes;LIB=Object.fromEntries(ETAPES);
