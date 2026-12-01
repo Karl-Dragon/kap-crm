@@ -84,7 +84,7 @@ body.garde .t-dragtak{--t:#7fae8c}body.garde .t-firetak{--t:#e07a4f}body.garde .
 body.garde .hub{padding-top:40px}
 @media (min-width:700px){body.garde .hub{padding-top:calc(max(100vh,56.3vw)*.17)}}
 body.garde .t-conseil .ic{border:1px solid var(--line)}
-@media (min-width:700px){body.garde .hub{max-width:1080px}body.garde .tiles{zoom:1.2}}
+@media (min-width:700px){body.garde .hub{max-width:1080px}body.garde .tiles,body.garde .hub .top{zoom:1.2}}
 /* Variante DragTak : style des slides DragTak (noir, blanc, intitulés machine à écrire), toile de réseau en noir et blanc */
 body.e-dragtak{background:#000 url(dragtak-fond.jpg) right bottom/cover no-repeat;min-height:100vh;--bg:rgba(255,255,255,.06);--card:rgba(10,10,10,.78);--ink:#f4f4f4;--mute:#a6a6a6;--line:rgba(255,255,255,.16);--acc:#4f7a5c;color-scheme:dark}
 @media (min-width:700px){body.e-dragtak{background-attachment:fixed}}
@@ -111,10 +111,10 @@ body.e-firetak{--acc:#b3471d}body.e-conseil{--acc:#1e3350}
 .tile .cnt{margin-top:auto;font-size:13px;font-weight:600;color:var(--t)}
 .t-dragtak{--t:#2f4f3a}.t-firetak{--t:#b3471d}.t-conseil{--t:#1e3350}
 @media (prefers-color-scheme:dark){.t-dragtak{--t:#7fae8c}.t-firetak{--t:#e07a4f}.t-conseil{--t:#8fab93}}
-.back{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.back{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:9px 16px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .ttl{display:flex;align-items:center;gap:10px}
 .tbar{display:flex;gap:8px;flex-wrap:wrap}
-.tbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.tbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:9px 16px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
 .tbtn:hover{border-color:var(--acc)}
 .tbtn.out{color:var(--mute)}.tbtn.out:hover{color:var(--red);border-color:var(--red)}
 body.garde .tbtn,body.e-dragtak .tbtn{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
