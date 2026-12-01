@@ -67,10 +67,14 @@ textarea{min-height:70px;resize:vertical}
 .gate p{color:var(--mute);font-size:13px;margin:4px 0 12px}
 .hide{display:none!important}
 /* Page de garde : visuel KAP Consulting en fond */
-body.garde{min-height:100vh;background:#0b1323 url(kap-fond.jpg) 70% center/cover no-repeat;--card:rgba(11,19,35,.72);--ink:#e8ebe6;--mute:#a7b1ab;--line:rgba(143,171,147,.28);--bg:rgba(255,255,255,.06);--acc:#5f7f69;padding:1px 16px}
+body.garde{min-height:100vh;background:#0b1323 url(kap-fond-v2.jpg) 70% center/cover no-repeat;--card:rgba(11,19,35,.72);--ink:#e8ebe6;--mute:#a7b1ab;--line:rgba(143,171,147,.28);--bg:rgba(255,255,255,.06);--acc:#5f7f69;padding:1px 16px}
 body.garde .gate{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 12px 40px rgba(0,0,0,.45)}
 body.garde .brand{background:transparent;border:1px solid var(--line)}
 body.garde input{color-scheme:dark}
+/* Écrans de connexion : bloc centré en hauteur et en largeur, agrandi de 10 % */
+body.centre{display:flex;min-height:100vh;min-height:100dvh;padding:16px;box-sizing:border-box}
+body.centre .gate.gate{margin:auto;zoom:1.1;width:100%}
+@media (max-width:699px){body.centre{padding-top:64px}}
 .wordmark{display:none;position:absolute;left:max(20px,4.6vw);top:max(18px,4.4vw);width:clamp(210px,26.9vw,560px);height:auto;pointer-events:none;user-select:none}
 body.garde .wordmark{display:block}
 @media (max-width:699px){body.garde .hub.hub{padding-top:84px}body.garde .gate{margin-top:84px}}
@@ -268,7 +272,7 @@ const frDate=d=>d?new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{day:"2-dig
 const actif=p=>p.etape!=="signe"&&p.etape!=="perdu";
 const retard=p=>actif(p)&&p.echeance&&p.echeance<today();
 
-function vue(v){for(const id of ["vLogin","vOubli","vMdp","vHub","vApp"])$(id).classList.toggle("hide",id!==v);document.body.classList.toggle("garde",["vLogin","vOubli","vMdp","vHub"].includes(v))}
+function vue(v){for(const id of ["vLogin","vOubli","vMdp","vHub","vApp"])$(id).classList.toggle("hide",id!==v);document.body.classList.toggle("garde",["vLogin","vOubli","vMdp","vHub"].includes(v));document.body.classList.toggle("centre",["vLogin","vOubli","vMdp"].includes(v))}
 function ecranMdp(intro,annulable){$("mIntro").textContent=intro;$("mAnnuler").classList.toggle("hide",!annulable);$("m1").value=$("m2").value="";$("mErr").textContent="";vue("vMdp")}
 
 // ---- Navigation : #dragtak, #firetac, #conseil ; sans # = accueil ----
