@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>KAP · CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" href="kap-k-favicon.ico?v=5" sizes="any">
 <link rel="icon" type="image/png" href="kap-k-favicon.png?v=5">
 <link rel="apple-touch-icon" href="kap-apple-touch-icon.png?v=4">
@@ -96,6 +98,28 @@ body.e-dragtak .back{background:rgba(255,255,255,.06);color:#fff}
 body.e-dragtak .clogo{background:#fff}body.e-dragtak .clogo.vide{background:rgba(255,255,255,.1);color:#ddd}
 body.e-dragtak .confirm{background:rgba(198,40,40,.15);color:#ff8a80}
 body.e-dragtak .next.late{color:#ff6b6b}
+.tile .ic.ic-ft{overflow:hidden;background:#0B1430}.tile .ic.ic-ft img{width:100%;height:100%;object-fit:cover}
+/* Variante FireTak : charte FireTak × KAP (bleu nuit, braise / flamme / ambre, Inter), réseau traversé par le front de feu */
+body.e-firetak{background:#060A18 url(firetak-fond.jpg) right bottom/cover no-repeat;min-height:100vh;font-family:Inter,"Helvetica Neue",Arial,sans-serif;--bg:rgba(243,244,248,.05);--card:rgba(17,28,61,.72);--ink:#F3F4F8;--mute:#8C95AB;--line:rgba(140,149,171,.25);--acc:#FF6B2C;--red:#E0402A;color-scheme:dark}
+@media (min-width:700px){body.e-firetak{background-attachment:fixed}}
+body.e-firetak .kpi,body.e-firetak .card,body.e-firetak .chip,body.e-firetak .tbtn,body.e-firetak .back{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+body.e-firetak .kpi,body.e-firetak .card,body.e-firetak .chip,body.e-firetak .tbtn,body.e-firetak .back,body.e-firetak .btn,body.e-firetak input,body.e-firetak select,body.e-firetak textarea{border-radius:6px}
+body.e-firetak .kpi span,body.e-firetak label,body.e-firetak .det .lbl{font-weight:500;text-transform:uppercase;letter-spacing:.14em;font-size:11px;color:#8C95AB}
+body.e-firetak .proba,body.e-firetak .next,body.e-firetak .entry small{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;letter-spacing:.04em}
+body.e-firetak h1{font-weight:300;letter-spacing:.08em}
+body.e-firetak #appTitre b{font-weight:700;background:linear-gradient(135deg,#FFB547,#FF6B2C 50%,#E0402A);-webkit-background-clip:text;background-clip:text;color:transparent}
+body.e-firetak #appTitre i{font-style:normal;font-weight:200}
+body.e-firetak .chip.on,body.e-firetak .btn.pri,body.e-firetak .fab{background:linear-gradient(135deg,#FFB547,#FF6B2C 50%,#E0402A);border-color:transparent;color:#060A18;font-weight:600}
+body.e-firetak .fab{border-radius:28px}
+body.e-firetak .card.open{border-color:#FF6B2C}
+body.e-firetak .entry{border-left-color:#FF6B2C}
+body.e-firetak .det .txt a{color:#FFB547}
+body.e-firetak .panel{background:#0B1430;border:1px solid var(--line)}
+body.e-firetak .clogo{background:#F3F4F8}body.e-firetak .clogo.vide{background:rgba(243,244,248,.08);color:#C0C5D1}
+body.e-firetak .confirm{background:rgba(224,64,42,.15);color:#EE968A}
+body.e-firetak .next.late{color:#FF8F5F}
+body.e-firetak .kpi.alert b{color:#E0402A}
+body.e-firetak :focus-visible{outline:2px solid #FFB547;outline-offset:2px}
 @media (min-width:700px){#vApp{zoom:1.2}.sheet .panel{zoom:1.2;max-height:calc(92vh / 1.2)}}body.garde .hk{background:transparent;border:1px solid var(--line)}
 body.e-firetak{--acc:#b3471d}body.e-conseil{--acc:#1e3350}
 @media (prefers-color-scheme:dark){body.e-firetak{--acc:#e07a4f}body.e-conseil{--acc:#8fab93}}
@@ -189,7 +213,7 @@ body.garde .tbtn,body.e-dragtak .tbtn{backdrop-filter:blur(6px);-webkit-backdrop
   <div class="top"><div class="ttl"><span class="hk"><img src="kap-k.svg" alt=""></span><h1>KAP · CRM</h1></div><div class="tbar"><button class="tbtn" id="chgMdp">Changer mon mot de passe</button><button class="tbtn out" id="logout2">Se déconnecter</button></div></div>
   <div class="tiles">
     <button class="tile t-dragtak" data-e="dragtak"><span class="ic"><img src="logo-vert.svg" alt=""></span><b>DragTak CRM</b><small>Armées, unités, réserve : cartographie tactique et suivi de position.</small><span class="cnt" id="cnt-dragtak">–</span></button>
-    <button class="tile t-firetak" data-e="firetak"><span class="ic"><svg viewBox="0 0 24 28" aria-hidden="true"><path fill="#e07a4f" d="M12 1c1 4.5 6 7 6 13a6 6 0 0 1-12 0c0-3 1.6-5 3-6.3-.1 2.2.8 3.8 2.3 4.5C10.8 8.5 11.6 4.6 12 1z"/><path fill="#f6c453" d="M12 13c.6 2 3 3.2 3 6a3 3 0 0 1-6 0c0-1.6 1-2.7 1.8-3.3.1 1 .6 1.7 1.3 2-.4-1.6-.4-3.1-.1-4.7z"/></svg></span><b>FireTak CRM</b><small>SDIS, Sécurité civile, feux de forêt, incendie et secours.</small><span class="cnt" id="cnt-firetak">–</span></button>
+    <button class="tile t-firetak" data-e="firetak"><span class="ic ic-ft"><img src="firetak-icone.svg" alt=""></span><b>FireTak CRM</b><small>SDIS, Sécurité civile, feux de forêt, incendie et secours.</small><span class="cnt" id="cnt-firetak">–</span></button>
     <button class="tile t-conseil" data-e="conseil"><span class="ic"><img src="kap-k.svg" alt=""></span><b>KAP Conseil CRM</b><small>Conseil en cybersécurité : audits, conformité, sensibilisation.</small><span class="cnt" id="cnt-conseil">–</span></button>
   </div>
   <div class="status" id="hubStatus"></div>
@@ -299,7 +323,7 @@ function route(){
   const e=location.hash.slice(1);
   if(!ESPACES[e]){document.body.className="";document.title="KAP · CRM";vue("vHub");compter();return}
   espace=e;const E=ESPACES[e];ETAPES=E.etapes;LIB=Object.fromEntries(ETAPES);
-  document.body.className="e-"+e;document.title=E.nom+" · CRM";$("appTitre").textContent=E.nom+" · CRM";
+  document.body.className="e-"+e;document.title=E.nom+" · CRM";if(e==="firetak")$("appTitre").innerHTML="<b>FIRE</b><i>TAK</i> · CRM";else $("appTitre").textContent=E.nom+" · CRM";
   $("lbUnite").textContent=E.unite;const f=$("form").elements;
   for(const k in E.ph)f[k].placeholder=E.ph[k];
   $("verticales").innerHTML=E.verticales.map(v=>`<option value="${esc(v)}">`).join("");
