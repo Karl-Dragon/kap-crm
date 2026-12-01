@@ -66,6 +66,11 @@ textarea{min-height:70px;resize:vertical}
 .brand img{width:80px;height:86px;object-fit:contain}
 .gate p{color:var(--mute);font-size:13px;margin:4px 0 12px}
 .hide{display:none!important}
+/* Page de garde : visuel KAP Consulting en fond */
+body.garde{min-height:100vh;background:#0b1323 url(kap-fond.jpg) 70% center/cover no-repeat;--card:rgba(11,19,35,.72);--ink:#e8ebe6;--mute:#a7b1ab;--line:rgba(143,171,147,.28);--bg:rgba(255,255,255,.06);--acc:#5f7f69;padding:1px 16px}
+body.garde .gate{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 12px 40px rgba(0,0,0,.45)}
+body.garde .brand{background:transparent;border:1px solid var(--line)}
+body.garde input{color-scheme:dark}
 body.e-firetac{--acc:#b3471d}body.e-conseil{--acc:#1e3350}
 @media (prefers-color-scheme:dark){body.e-firetac{--acc:#e07a4f}body.e-conseil{--acc:#8fab93}}
 .hub{max-width:900px;margin:0 auto;padding:24px 16px 48px}
@@ -237,7 +242,7 @@ const frDate=d=>d?new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{day:"2-dig
 const actif=p=>p.etape!=="signe"&&p.etape!=="perdu";
 const retard=p=>actif(p)&&p.echeance&&p.echeance<today();
 
-function vue(v){for(const id of ["vLogin","vMdp","vHub","vApp"])$(id).classList.toggle("hide",id!==v)}
+function vue(v){for(const id of ["vLogin","vMdp","vHub","vApp"])$(id).classList.toggle("hide",id!==v);document.body.classList.toggle("garde",v==="vLogin"||v==="vMdp")}
 
 // ---- Navigation : #dragtak, #firetac, #conseil ; sans # = accueil ----
 function route(){
