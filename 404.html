@@ -78,7 +78,8 @@ textarea{min-height:70px;resize:vertical}
 .dbar select{flex:1;min-width:150px;padding:8px;font-size:13px}
 .dnote{display:none;gap:6px;margin-top:8px}.dnote.on{display:flex}
 .dnote textarea{min-height:44px}
-.dmsg{font-size:12px;color:var(--mute);margin-top:6px;min-height:14px}
+.dmsg{font-size:14px;font-weight:600;color:var(--mute);margin-top:8px;min-height:18px}.dmsg.ok{color:#1f7a3f}.dmsg.ko{color:#b42318}
+.entry.neuf{background:#e8f5ec;border-radius:6px;padding:4px 6px;margin-left:-6px}
 .clogo{width:52px;height:52px;border-radius:10px;background:#fff;border:1px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;font-weight:700;font-size:14px;color:#55606a}
 .clogo img{width:100%;height:100%;object-fit:contain}
 .clogo.vide{background:var(--bg)}
@@ -232,7 +233,7 @@ async function charger(){
   const {data,error}=await sb.rpc("crm_liste");
   if(error&&/key|jwt|token/i.test(error.message)){await sb.auth.signOut({scope:"local"});vue("vLogin");$("lErr").textContent="Session expirée : reconnectez-vous.";return}
   if(error){$("status").className="status err";$("status").textContent=/ACCES/.test(error.message)?"Ce compte n'a pas accès au CRM.":"Lecture impossible : "+error.message;items=[];render();return}
-  items=data||[];$("status").textContent="";render();
+  items=data||[];$("status").textContent="";render();montrerFlash();
 }
 
 $("fEtape").innerHTML=ETAPES.map(([k,l])=>`<option value="${k}">${l}</option>`).join("");
@@ -249,6 +250,13 @@ function logoHtml(p){return p.logo?`<div class="clogo"><img src="${esc(p.logo)}"
 let logoTmp="";
 function logoPrev(){$("fLogoPrev").className="clogo"+(logoTmp?"":" vide");$("fLogoPrev").innerHTML=logoTmp?`<img src="${esc(logoTmp)}" alt="">`:"—"}
 function reduire(file){return new Promise((ok,ko)=>{const r=new FileReader();r.onerror=ko;r.onload=()=>{const im=new Image();im.onerror=ko;im.onload=()=>{const k=Math.min(1,160/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/png"))};im.src=r.result};r.readAsDataURL(file)})}
+function montrerFlash(){
+  if(!flash)return;const f=flash;flash=null;
+  const c=document.querySelector(`.card[data-id="${CSS.escape(f.id)}"]`);if(!c)return;
+  const m=c.querySelector(".dmsg");if(m){m.className="dmsg ok";m.textContent=f.texte}
+  const e=c.querySelector(".det .entry");if(e&&/Note/.test(f.texte))e.classList.add("neuf");
+  setTimeout(()=>{if(m&&m.textContent===f.texte){m.textContent="";m.className="dmsg"}},4000);
+}
 function render(){
   chips();
   const act=items.filter(actif);
@@ -285,13 +293,19 @@ function details(p){
     <div class="dmsg"></div>
   </div>`;
 }
-async function maj(p,chg,msgEl){
-  const q={};for(const k of CHAMPS)q[k]=String(p[k]??"");
-  Object.assign(q,chg);q.id=p.id;q.journal=chg.journal||p.journal||[];
-  if(msgEl)msgEl.textContent="Enregistrement…";
-  const {error}=await sb.rpc("crm_enregistrer",{p:q});
-  if(error){if(msgEl)msgEl.textContent="Échec : "+error.message;return}
-  await charger();
+let flash=null; // {id, texte} : message de confirmation à afficher après rechargement
+async function action(c,nom,args,ok){
+  const m=c.querySelector(".dmsg");m.className="dmsg";m.textContent="Enregistrement…";
+  c.querySelectorAll(".dbar button,.dbar select,.dnote button").forEach(b=>b.disabled=true);
+  let {error}=await sb.rpc(nom,args);
+  if(error&&/jwt|token|key/i.test(error.message)){await sb.auth.refreshSession();({error}=await sb.rpc(nom,args))}
+  if(error){m.className="dmsg ko";m.textContent="Échec : "+error.message+" — rien n'a été enregistré.";c.querySelectorAll(".dbar button,.dbar select,.dnote button").forEach(b=>b.disabled=false);return}
+  flash={id:args.p_id,texte:ok};await charger();
+}
+function envoyerNote(c,p){
+  const t=c.querySelector(".dnote textarea").value.trim();
+  if(!t){const m=c.querySelector(".dmsg");m.className="dmsg ko";m.textContent="La note est vide.";return}
+  action(c,"crm_ajouter_note",{p_id:p.id,p_d:today(),p_t:t},"✓ Note ajoutée au journal");
 }
 $("list").onclick=e=>{
   const c=e.target.closest(".card");if(!c)return;
@@ -299,15 +313,18 @@ $("list").onclick=e=>{
   const a=e.target.closest("[data-a]")?.dataset.a;
   if(a==="modif"){ouvrir(p);return}
   if(a==="note"){const n=c.querySelector(".dnote");n.classList.toggle("on");n.querySelector("textarea").focus();return}
-  if(a==="okNote"){const t=c.querySelector(".dnote textarea").value.trim();if(t)maj(p,{journal:[...(p.journal||[]),{d:today(),t}]},c.querySelector(".dmsg"));return}
+  if(a==="okNote"){envoyerNote(c,p);return}
   if(a==="etape")return;
   if(e.target.closest(".det"))return;
   ouvert=ouvert===p.id?null:p.id;render();
 };
+$("list").onkeydown=e=>{
+  if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)&&e.target.matches(".dnote textarea")){e.preventDefault();const c=e.target.closest(".card");envoyerNote(c,items.find(x=>x.id===c.dataset.id))}
+};
 $("list").onchange=e=>{
   if(e.target.dataset.a!=="etape")return;
   const c=e.target.closest(".card"),p=items.find(x=>x.id===c.dataset.id),k=e.target.value;
-  maj(p,{etape:k,probabilite:String(PROBA[k]),journal:[...(p.journal||[]),{d:today(),t:"Étape : "+(LIB[p.etape]||p.etape)+" → "+(LIB[k]||k)}]},c.querySelector(".dmsg"));
+  action(c,"crm_changer_etape",{p_id:p.id,p_etape:k,p_probabilite:PROBA[k],p_d:today(),p_t:"Étape : "+(LIB[p.etape]||p.etape)+" → "+(LIB[k]||k)},"✓ Étape changée");
 };
 
 function journal(){
@@ -338,10 +355,10 @@ $("form").onsubmit=async e=>{
   const f=e.target,p={};
   for(const k of CHAMPS)p[k]=f.elements[k].value.trim();
   const t=$("jText").value.trim();if(t)journalTmp.push({d:today(),t});
-  p.journal=journalTmp;p.logo=logoTmp;if(courant)p.id=courant.id;
+  p.journal=journalTmp;p.logo=logoTmp;if(courant){p.id=courant.id;p.maj_lu=courant.maj||""}
   const {error}=await sb.rpc("crm_enregistrer",{p});
   $("save").disabled=false;
-  if(error){$("fErr").textContent="Enregistrement impossible : "+error.message;return}
+  if(error){$("fErr").textContent=/CONFLIT/.test(error.message)?"Cette fiche a été modifiée entre-temps (par Claude ou depuis un autre écran). Rien n'a été écrasé : fermez, la liste va se recharger, puis refaites votre modification.":"Enregistrement impossible : "+error.message;if(/CONFLIT/.test(error.message))charger();return}
   fermer();charger();
 };
 $("del").onclick=()=>$("confirm").classList.add("open");
@@ -368,7 +385,9 @@ $("expCsv").onclick=()=>{
 };
 $("expJson").onclick=()=>telecharger("KAP-CRM-sauvegarde-"+stamp()+".json",JSON.stringify({export:new Date().toISOString(),prospects:items},null,2),"application/json");
 
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!$("vApp").classList.contains("hide"))charger()});
+function rechargerSiLibre(){if($("vApp").classList.contains("hide")||$("sheet").classList.contains("open"))return;if([...document.querySelectorAll(".dnote textarea")].some(t=>t.value.trim()))return;charger()}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)rechargerSiLibre()});
+window.addEventListener("focus",rechargerSiLibre);
 
 demarrer();
 </script>
