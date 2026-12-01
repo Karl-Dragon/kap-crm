@@ -125,10 +125,23 @@ body.e-firetac{--acc:#b3471d}body.e-conseil{--acc:#1e3350}
   <h1>KAP · CRM</h1>
   <p>Accès réservé.</p>
   <form id="fLogin">
-    <label>Identifiant</label><input id="lId" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="gestion.kap.01" required>
+    <label>Adresse e-mail</label><input id="lId" type="text" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="prenom.nom@exemple.fr" required>
     <label>Mot de passe</label><input id="lMdp" type="password" autocomplete="current-password" required>
     <div class="actions"><button class="btn pri" id="lBtn">SE CONNECTER</button></div>
     <div class="status err" id="lErr"></div>
+    <p style="text-align:center;margin:8px 0 0"><button type="button" class="link" id="oubli">Mot de passe oublié ?</button></p>
+  </form>
+</section>
+
+<!-- MOT DE PASSE OUBLIÉ -->
+<section class="gate hide" id="vOubli">
+  <div class="brand"><img src="kap-k.svg" alt="Logo KAP"></div>
+  <h1>Mot de passe oublié</h1>
+  <p>Saisissez votre adresse e-mail : vous recevrez un lien pour choisir un nouveau mot de passe. Le lien n'est valable qu'une fois.</p>
+  <form id="fOubli">
+    <label>Adresse e-mail</label><input id="oMail" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" required>
+    <div class="actions"><button type="button" class="btn" id="oRetour">RETOUR</button><button class="btn pri" id="oBtn">ENVOYER LE LIEN</button></div>
+    <div class="status" id="oMsg"></div>
   </form>
 </section>
 
@@ -136,18 +149,18 @@ body.e-firetac{--acc:#b3471d}body.e-conseil{--acc:#1e3350}
 <section class="gate hide" id="vMdp">
   <div class="brand"><img src="kap-k.svg" alt="Logo KAP"></div>
   <h1>Nouveau mot de passe</h1>
-  <p>Mot de passe provisoire : choisissez le vôtre. 18 caractères au moins, avec une minuscule, une majuscule, un chiffre et un caractère spécial.</p>
+  <p><span id="mIntro">Mot de passe provisoire : choisissez le vôtre.</span> 18 caractères au moins, avec une minuscule, une majuscule, un chiffre et un caractère spécial.</p>
   <form id="fMdp">
     <label>Nouveau mot de passe</label><input id="m1" type="password" autocomplete="new-password" required>
     <label>Confirmer</label><input id="m2" type="password" autocomplete="new-password" required>
-    <div class="actions"><button class="btn pri" id="mBtn">ENREGISTRER</button></div>
+    <div class="actions"><button type="button" class="btn hide" id="mAnnuler">ANNULER</button><button class="btn pri" id="mBtn">ENREGISTRER</button></div>
     <div class="status err" id="mErr"></div>
   </form>
 </section>
 
 <!-- ACCUEIL : choix de l'espace -->
 <div class="hide hub" id="vHub">
-  <div class="top"><div class="ttl"><span class="hk"><img src="kap-k.svg" alt=""></span><h1>KAP · CRM</h1></div><button class="link" id="logout2">Se déconnecter</button></div>
+  <div class="top"><div class="ttl"><span class="hk"><img src="kap-k.svg" alt=""></span><h1>KAP · CRM</h1></div><div><button class="link" id="chgMdp">Changer mon mot de passe</button> · <button class="link" id="logout2">Se déconnecter</button></div></div>
   <div class="tiles">
     <button class="tile t-dragtak" data-e="dragtak"><span class="ic"><img src="logo-vert.svg" alt=""></span><b>DragTak CRM</b><small>Armées, unités, réserve : cartographie tactique et suivi de position.</small><span class="cnt" id="cnt-dragtak">–</span></button>
     <button class="tile t-firetac" data-e="firetac"><span class="ic"><svg viewBox="0 0 24 28" aria-hidden="true"><path fill="#e07a4f" d="M12 1c1 4.5 6 7 6 13a6 6 0 0 1-12 0c0-3 1.6-5 3-6.3-.1 2.2.8 3.8 2.3 4.5C10.8 8.5 11.6 4.6 12 1z"/><path fill="#f6c453" d="M12 13c.6 2 3 3.2 3 6a3 3 0 0 1-6 0c0-1.6 1-2.7 1.8-3.3.1 1 .6 1.7 1.3 2-.4-1.6-.4-3.1-.1-4.7z"/></svg></span><b>FireTac CRM</b><small>SDIS, Sécurité civile, feux de forêt, incendie et secours.</small><span class="cnt" id="cnt-firetac">–</span></button>
@@ -224,6 +237,9 @@ const SUPABASE_URL="https://xosahsggsdkevbcjlutx.supabase.co";
 const SUPABASE_CLE="sb_publishable_TYPWbJo5pv_gr2KEd4uM6g_cWUI-8wX";
 const DOMAINE="@dragtak.fr";
 
+// Lien « mot de passe oublié » : repéré avant que Supabase ne nettoie l'adresse.
+let RECUP=/type=recovery/.test(location.hash);
+const LIEN_KO=/error_code=otp_expired|error=access_denied/.test(location.hash);
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_CLE,{auth:{storageKey:"kap-crm-"+new URL(SUPABASE_URL).hostname.split(".")[0],persistSession:true,autoRefreshToken:true}});
 // ---- Les trois espaces : même CRM, vocabulaire propre à chacun ----
 const ESPACES={
@@ -248,7 +264,8 @@ const frDate=d=>d?new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{day:"2-dig
 const actif=p=>p.etape!=="signe"&&p.etape!=="perdu";
 const retard=p=>actif(p)&&p.echeance&&p.echeance<today();
 
-function vue(v){for(const id of ["vLogin","vMdp","vHub","vApp"])$(id).classList.toggle("hide",id!==v);document.body.classList.toggle("garde",v==="vLogin"||v==="vMdp"||v==="vHub")}
+function vue(v){for(const id of ["vLogin","vOubli","vMdp","vHub","vApp"])$(id).classList.toggle("hide",id!==v);document.body.classList.toggle("garde",["vLogin","vOubli","vMdp","vHub"].includes(v))}
+function ecranMdp(intro,annulable){$("mIntro").textContent=intro;$("mAnnuler").classList.toggle("hide",!annulable);$("m1").value=$("m2").value="";$("mErr").textContent="";vue("vMdp")}
 
 // ---- Navigation : #dragtak, #firetac, #conseil ; sans # = accueil ----
 function route(){
@@ -266,7 +283,7 @@ function filtrer(){items=tous.filter(p=>(ACT2E[p.activite]||"dragtak")===espace)
 function compter(){for(const e in ESPACES){const l=tous.filter(p=>(ACT2E[p.activite]||"dragtak")===e);$("cnt-"+e).textContent=l.filter(actif).length+" en cours · "+l.length+" au total"}}
 document.querySelectorAll(".tile").forEach(t=>t.onclick=()=>{location.hash=t.dataset.e});
 $("retour").onclick=()=>{location.hash=""};
-window.addEventListener("hashchange",()=>{if($("vLogin").classList.contains("hide")&&$("vMdp").classList.contains("hide"))route()});
+window.addEventListener("hashchange",()=>{if(!$("vHub").classList.contains("hide")||!$("vApp").classList.contains("hide"))route()});
 
 // ---- Connexion ----
 $("fLogin").onsubmit=async e=>{
@@ -274,7 +291,7 @@ $("fLogin").onsubmit=async e=>{
   let id=$("lId").value.trim().toLowerCase();if(!id.includes("@"))id+=DOMAINE;
   const {error}=await sb.auth.signInWithPassword({email:id,password:$("lMdp").value});
   $("lBtn").disabled=false;
-  if(error){$("lErr").textContent="Identifiant ou mot de passe incorrect.";return}
+  if(error){$("lErr").textContent="Adresse e-mail ou mot de passe incorrect.";return}
   $("lMdp").value="";demarrer();
 };
 const deconnexion=async()=>{await sb.auth.signOut({scope:"local"});tous=items=[];history.replaceState(null,"",location.pathname);document.body.className="";vue("vLogin")};
@@ -288,13 +305,32 @@ $("fMdp").onsubmit=async e=>{
   const {error}=await sb.auth.updateUser({password:a,data:{mdp_provisoire:false}});
   $("mBtn").disabled=false;
   if(error){$("mErr").textContent="Refusé : "+error.message;return}
-  $("m1").value=$("m2").value="";demarrer();
+  $("m1").value=$("m2").value="";
+  if(RECUP){RECUP=false;history.replaceState(null,"",location.pathname)}
+  demarrer();
+};
+$("mAnnuler").onclick=()=>{history.replaceState(null,"",location.pathname);route()};
+$("chgMdp").onclick=()=>ecranMdp("Choisissez votre nouveau mot de passe.",true);
+sb.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY"){RECUP=true;ecranMdp("Lien reçu : choisissez votre nouveau mot de passe.",false)}});
+
+// ---- Mot de passe oublié ----
+$("oubli").onclick=()=>{$("oMail").value=$("lId").value.includes("@")?$("lId").value.trim():"";$("oMsg").textContent="";$("oMsg").className="status";vue("vOubli")};
+$("oRetour").onclick=()=>vue("vLogin");
+$("fOubli").onsubmit=async e=>{
+  e.preventDefault();$("oBtn").disabled=true;$("oMsg").className="status";$("oMsg").textContent="Envoi…";
+  const {error}=await sb.auth.resetPasswordForEmail($("oMail").value.trim().toLowerCase(),{redirectTo:location.origin+location.pathname});
+  $("oBtn").disabled=false;
+  if(error&&/rate|limit|seconds/i.test(error.message)){$("oMsg").className="status err";$("oMsg").textContent="Trop de demandes rapprochées : réessayez dans quelques minutes.";return}
+  // Même réponse que l'adresse existe ou non (on ne révèle pas quels comptes existent).
+  $("oMsg").textContent="Si cette adresse correspond à un compte, un e-mail vient d'être envoyé. Pensez à regarder dans les indésirables.";
 };
 
 async function demarrer(){
   const {data:{session}}=await sb.auth.getSession();
+  if(!session&&LIEN_KO){history.replaceState(null,"",location.pathname);vue("vOubli");$("oMsg").className="status err";$("oMsg").textContent="Ce lien a expiré ou a déjà servi : demandez-en un nouveau.";return}
   if(!session){vue("vLogin");return}
-  if(session.user.user_metadata?.mdp_provisoire){vue("vMdp");return}
+  if(RECUP){ecranMdp("Lien reçu : choisissez votre nouveau mot de passe.",false);return}
+  if(session.user.user_metadata?.mdp_provisoire){ecranMdp("Mot de passe provisoire : choisissez le vôtre.",false);return}
   route();charger();
 }
 
