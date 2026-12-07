@@ -420,7 +420,7 @@ async function charger(){
   const {data,error}=await sb.rpc("crm_liste");
   if(error&&/key|jwt|token/i.test(error.message)){await sb.auth.signOut({scope:"local"});vue("vLogin");$("lErr").textContent="Session expirée : reconnectez-vous.";return}
   if(error){const m=/ACCES/.test(error.message)?"Ce compte n'a pas accès au CRM.":"Lecture impossible : "+error.message;$("status").className=$("hubStatus").className="status err";$("status").textContent=$("hubStatus").textContent=m;tous=items=[];render();return}
-  tous=data||[];filtrer();$("status").textContent=$("hubStatus").textContent="";compter();render();montrerFlash();
+  tous=data||[];filtrer();localiserManquants();$("status").textContent=$("hubStatus").textContent="";compter();render();montrerFlash();
 }
 
 $("fEtape").onchange=e=>{$("form").elements.probabilite.value=PROBA[e.target.value]};
@@ -490,9 +490,19 @@ function dessinerCarte(v){
   const sans=v.filter(p=>p.lat==null||p.lon==null);
   $("sansLoc").textContent=sans.length?"Sans ville renseignée ("+sans.length+") : "+sans.map(p=>p.unite).join(", ")+". Ajoutez la ville dans « Modifier la fiche ».":"";
 }
+async function geo1(q){try{const r=await fetch("https://data.geopf.fr/geocodage/search?limit=1&q="+encodeURIComponent(q));const j=await r.json();const f=j.features?.[0];return f?{lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0],score:f.properties?.score||0}:null}catch{return null}}
 async function geocoder(ville){
-  try{const r=await fetch("https://data.geopf.fr/geocodage/search?limit=1&type=municipality&q="+encodeURIComponent(ville));const j=await r.json();
-    const c=j.features?.[0]?.geometry?.coordinates;return c?{lat:c[1],lon:c[0]}:null}catch{return null}
+  // adresse complète d'abord ; si le nom du quartier ou de la caserne gêne, on retire les premiers segments
+  const parts=ville.split(",").map(s=>s.trim()).filter(Boolean);let best=null;
+  for(let k=0;k<parts.length;k++){const g=await geo1(parts.slice(k).join(", "));if(g&&(!best||g.score>best.score))best=g;if(best&&best.score>=.6)break}
+  return best;
+}
+let localisant=false;
+async function localiserManquants(){
+  if(localisant)return;localisant=true;let n=0;
+  for(const p of tous.filter(p=>p.ville&&(p.lat==null||p.lon==null))){const g=await geocoder(p.ville);if(!g)continue;
+    const {error}=await sb.rpc("crm_localiser",{p_id:p.id,p_lat:g.lat,p_lon:g.lon});if(!error){p.lat=g.lat;p.lon=g.lon;n++}}
+  localisant=false;if(n&&mode==="carte")render();
 }
 let ouvert=null;
 function details(p){
