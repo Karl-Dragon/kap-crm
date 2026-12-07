@@ -179,7 +179,17 @@ body.garde .tbtn,body.e-dragtak .tbtn{backdrop-filter:blur(6px);-webkit-backdrop
 .who{display:flex;align-items:center;gap:12px;min-width:0}
 .logoedit{display:flex;gap:8px;align-items:center}
 .logoedit .clogo{width:64px;height:64px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-top:8px}
+.seg button{border:0;background:var(--card);color:var(--ink);font:inherit;font-size:13px;padding:7px 16px;cursor:pointer}
+.seg button.on{background:var(--acc);color:#fff}
+#carte{height:62vh;min-height:360px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;z-index:0}
+.pin{width:42px;height:42px;border-radius:50%;background:#fff;border:3px solid #78909c;box-shadow:0 2px 6px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;overflow:hidden;font:700 12px system-ui,sans-serif;color:#1d2320}
+.pin img{width:100%;height:100%;object-fit:contain}
+.pop{min-width:200px;font:14px system-ui,sans-serif}.pop .who{display:flex;gap:8px;align-items:center}.pop h4{margin:0;font-size:15px}
+.pop .s{color:#6b736e;font-size:12px;margin:4px 0}.pop button{margin-top:8px;width:100%;border:0;border-radius:8px;padding:9px;background:#2f4f3a;color:#fff;font-weight:600;cursor:pointer}
+.sansloc{font-size:13px;color:var(--mute);margin:4px 0 12px}
 </style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
 
@@ -245,7 +255,9 @@ body.garde .tbtn,body.e-dragtak .tbtn{backdrop-filter:blur(6px);-webkit-backdrop
   </div>
 </header>
 <main>
+  <div class="seg" id="seg"><button data-v="liste" class="on">☰ Liste</button><button data-v="carte">🗺 Carte</button></div>
   <div class="chips" id="chips"></div>
+  <div id="carteBox" class="hide"><div id="carte"></div><div class="sansloc" id="sansLoc"></div></div>
   <div class="status" id="status">Chargement…</div>
   <div id="list"></div>
 </main>
@@ -271,6 +283,7 @@ body.garde .tbtn,body.e-dragtak .tbtn{backdrop-filter:blur(6px);-webkit-backdrop
         <div><label>Probabilité (%)</label><input name="probabilite" type="number" min="0" max="100" step="5" inputmode="numeric"></div>
       </div>
       <label>Montant estimé (€ HT)</label><input name="montant" type="number" min="0" step="100" inputmode="numeric">
+      <label>Ville / garnison (pour la carte)</label><input name="ville" placeholder="ex. Colmar">
       <label>Origine du contact</label><input name="origine" placeholder="appel, salon, démo, recommandation…">
       <div class="two">
         <div><label>Prochaine action</label><input name="prochaine" placeholder="ex. relancer"></div>
@@ -296,6 +309,7 @@ body.garde .tbtn,body.e-dragtak .tbtn{backdrop-filter:blur(6px);-webkit-backdrop
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 // Configuration : adresse du projet et clé PUBLIQUE (jamais la clé secrète).
 const SUPABASE_URL="https://xosahsggsdkevbcjlutx.supabase.co";
@@ -439,6 +453,7 @@ function render(){
   const r=items.filter(retard).length;$("kRetard").textContent=r;$("kRetardBox").classList.toggle("alert",r>0);
   let v=filtre==="tous"?items:filtre==="actifs"?act:items.filter(p=>p.etape===filtre);
   v=[...v].sort((a,b)=>(a.echeance||"9999").localeCompare(b.echeance||"9999"));
+  if(mode==="carte")dessinerCarte(v);
   $("list").innerHTML=v.length?v.map(p=>`
     <div class="card${ouvert===p.id?" open":""}" data-id="${esc(p.id)}">
       <div class="row"><div class="who">${logoHtml(p)}<h3>${esc(p.unite)}</h3></div><span class="badge b-${esc(p.etape)}">${esc(LIB[p.etape]||p.etape)}</span></div>
@@ -446,6 +461,38 @@ function render(){
       ${p.prochaine||p.echeance?`<div class="next${retard(p)?" late":""}">→ ${esc(p.prochaine||"Action")}${p.echeance?" · "+frDate(p.echeance):""}${retard(p)?" · EN RETARD":""}</div>`:""}
       ${ouvert===p.id?details(p):""}
     </div>`).join(""):`<div class="empty">Aucun prospect ici.</div>`;
+}
+// ---- Carte ----
+let mode="liste",carte=null,calque=null;
+const COUL={contact:"#78909c",qualifie:"#5c6bc0",essai:"#d9822b",devis:"#8e24aa",signe:"#2e7d32",perdu:"#455a64"};
+function choisirVue(m){mode=m;document.querySelectorAll("#seg button").forEach(b=>b.classList.toggle("on",b.dataset.v===m));
+  $("carteBox").classList.toggle("hide",m!=="carte");$("list").classList.toggle("hide",m==="carte");$("fab").classList.toggle("hide",m==="carte");
+  render();if(m==="carte")setTimeout(()=>carte&&carte.invalidateSize(),50)}
+$("seg").onclick=e=>{const b=e.target.closest("button");if(b)choisirVue(b.dataset.v)};
+function dessinerCarte(v){
+  if(typeof L==="undefined"){$("sansLoc").textContent="Carte indisponible (bibliothèque non chargée).";return}
+  if(!carte){carte=L.map("carte",{zoomSnap:.5}).setView([46.6,2.4],5.5);
+    L.tileLayer("https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/png&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}",{maxZoom:18,attribution:"© IGN"}).addTo(carte);
+    calque=L.layerGroup().addTo(carte);
+    carte.on("popupopen",e=>{const b=e.popup.getElement().querySelector("[data-fiche]");if(b)b.onclick=()=>{const id=b.dataset.fiche;carte.closePopup();ouvert=id;choisirVue("liste");setTimeout(()=>document.querySelector(`.card[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({behavior:"smooth",block:"center"}),60)}})}
+  calque.clearLayers();
+  const loc=v.filter(p=>p.lat!=null&&p.lon!=null),vus={};
+  const pts=[];
+  for(const p of loc){const k=p.lat.toFixed(3)+","+p.lon.toFixed(3);const n=vus[k]=(vus[k]||0)+1;
+    const tot=loc.filter(q=>q.lat.toFixed(3)+","+q.lon.toFixed(3)===k).length,ang=2*Math.PI*(n-1)/tot-Math.PI/2,R=tot>1?24:0,dx=Math.round(R*Math.cos(ang)),dy=Math.round(R*Math.sin(ang)),lat=p.lat,lon=p.lon;pts.push([lat,lon]);
+    const ic=L.divIcon({className:"",iconSize:[42,42],iconAnchor:[21-dx,21-dy],popupAnchor:[dx,dy-18],html:`<div class="pin" style="border-color:${COUL[p.etape]||"#78909c"}">${p.logo?`<img src="${esc(p.logo)}" alt="">`:initiales(p.unite)}</div>`});
+    L.marker([lat,lon],{icon:ic,title:p.unite}).addTo(calque).bindPopup(`<div class="pop"><div class="who">${logoHtml(p)}<h4>${esc(p.unite)}</h4></div>
+      <div class="s">${esc([p.ville,p.rattachement].filter(Boolean).join(" · "))}</div>
+      <span class="badge b-${esc(p.etape)}">${esc(LIB[p.etape]||p.etape)}</span> <span class="s">· ${Number(p.probabilite)||0} %</span>
+      ${p.contact_nom?`<div class="s">${esc(p.contact_nom)}</div>`:""}
+      ${p.prochaine||p.echeance?`<div class="s">→ ${esc(p.prochaine||"Action")}${p.echeance?" · "+frDate(p.echeance):""}</div>`:""}
+      <button data-fiche="${esc(p.id)}">Ouvrir la fiche</button></div>`)}
+  const sans=v.filter(p=>p.lat==null||p.lon==null);
+  $("sansLoc").textContent=sans.length?"Sans ville renseignée ("+sans.length+") : "+sans.map(p=>p.unite).join(", ")+". Ajoutez la ville dans « Modifier la fiche ».":"";
+}
+async function geocoder(ville){
+  try{const r=await fetch("https://data.geopf.fr/geocodage/search?limit=1&type=municipality&q="+encodeURIComponent(ville));const j=await r.json();
+    const c=j.features?.[0]?.geometry?.coordinates;return c?{lat:c[1],lon:c[0]}:null}catch{return null}
 }
 let ouvert=null;
 function details(p){
@@ -502,7 +549,7 @@ $("list").onchange=e=>{
 function journal(){
   $("journal").innerHTML=journalTmp.length?[...journalTmp].reverse().map(j=>`<div class="entry"><small>${frDate(j.d)}</small>${esc(j.t)}</div>`).join(""):`<div class="sub">Aucun échange noté.</div>`;
 }
-const CHAMPS=["unite","rattachement","interlocuteur","contact_nom","contact_email","contact_tel","activite","verticale","etape","probabilite","montant","origine","prochaine","echeance","besoin"];
+const CHAMPS=["unite","rattachement","interlocuteur","contact_nom","contact_email","contact_tel","activite","verticale","etape","probabilite","montant","origine","prochaine","echeance","besoin","ville"];
 const PROBA={contact:10,qualifie:25,essai:50,devis:70,signe:100,perdu:0};
 function ouvrir(p){
   courant=p||null;const f=$("form");f.reset();$("fErr").textContent="";logoTmp=p?.logo||"";logoPrev();
@@ -527,7 +574,8 @@ $("form").onsubmit=async e=>{
   const f=e.target,p={};
   for(const k of CHAMPS)p[k]=f.elements[k].value.trim();
   const t=$("jText").value.trim();if(t)journalTmp.push({d:today(),t});
-  p.journal=journalTmp;p.logo=logoTmp;if(courant){p.id=courant.id;p.maj_lu=courant.maj||""}
+  p.journal=journalTmp;p.logo=logoTmp;
+  if(p.ville!==(courant?.ville||"")||(p.ville&&courant&&courant.lat==null)){if(p.ville){const g=await geocoder(p.ville);if(!g){$("save").disabled=false;$("fErr").textContent="Ville introuvable pour la carte : vérifiez l'orthographe (ex. « Colmar »).";return}p.lat=g.lat;p.lon=g.lon}else{p.lat="";p.lon=""}}if(courant){p.id=courant.id;p.maj_lu=courant.maj||""}
   const {error}=await sb.rpc("crm_enregistrer",{p});
   $("save").disabled=false;
   if(error){$("fErr").textContent=/CONFLIT/.test(error.message)?"Cette fiche a été modifiée entre-temps (par Claude ou depuis un autre écran). Rien n'a été écrasé : fermez, la liste va se recharger, puis refaites votre modification.":"Enregistrement impossible : "+error.message;if(/CONFLIT/.test(error.message))charger();return}
